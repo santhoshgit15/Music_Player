@@ -2,28 +2,58 @@ package com.example.auramusic.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Neon & Futuristic Accent Gradients
-val AuraPurple = Color(0xFF9D4EDD)
-val AuraPink = Color(0xFFFF007F)
-val AuraBlue = Color(0xFF00F5D4)
-val AuraIndigo = Color(0xFF3C096C)
+// ─── TATAKAE Color System ───────────────────────────────────────
+// Inspired by Mikasa Ackerman, Attack on Titan, luxury audio hardware
 
-// Premium Backgrounds
-val DarkBg = Color(0xFF07040B)      // Ultimate deep space dark background
-val LightBg = Color(0xFFF8F7FC)     // Light ambient soft grey-purple
-val DarkSurface = Color(0xFF140E1B) // Ambient deep slate surface
-val LightSurface = Color(0xFFFFFFFF)
+// Core Backgrounds
+val TatakaeBlack       = Color(0xFF050505)  // Ultimate deep black background
+val TatakaeSurface     = Color(0xFF101010)  // Elevated surface
+val TatakaeCard        = Color(0xFF161616)  // Card backgrounds
+val TatakaeCardLight   = Color(0xFF1C1C1C)  // Slightly elevated card variant
 
-// Glassmorphism Values
-val GlassBgDark = Color(0x1F241538)   // Translucent purple-tint dark glass
-val GlassBgLight = Color(0x7FFFFFFF)  // Translucent bright glass
-val GlassBorderDark = Color(0x28FFFFFF)
-val GlassBorderLight = Color(0x3B000000)
+// Primary Accent — Mikasa's Crimson Scarf
+val CrimsonPrimary     = Color(0xFFA30015)  // Deep blood crimson
+val CrimsonSecondary   = Color(0xFFD1112E)  // Bright crimson accent
+val CrimsonGlow        = Color(0x33D1112E)  // Subtle red glow (20% alpha)
+val CrimsonDim         = Color(0xFF5A0010)  // Muted deep red
 
-// Standard Android Material Mappings
-val PrimaryDark = Color(0xFFD8B4FE)
-val SecondaryDark = Color(0xFFFF85A2)
-val TertiaryDark = Color(0xFF7CF4DE)
-val PrimaryLight = Color(0xFF7F00FF)
-val SecondaryLight = Color(0xFFE100FF)
-val TertiaryLight = Color(0xFF00F5D4)
+// Text Colors
+val TextWhite          = Color(0xFFEEEEEE)  // Primary text
+val TextGray           = Color(0xFF8A8A8A)  // Secondary text
+val TextDim            = Color(0xFF555555)  // Tertiary/disabled text
+
+// Borders & Separators
+val BorderSubtle       = Color(0xFF222222)  // Subtle card borders
+val BorderActive       = Color(0xFF333333)  // Slightly visible borders
+val DividerColor       = Color(0xFF1A1A1A)  // Dividers between items
+
+// Status & Functional Colors
+val ActiveGreen        = Color(0xFF2ECC71)  // Active/online indicator
+val WarningAmber       = Color(0xFFF39C12)  // Warning states
+val ErrorRed           = Color(0xFFE74C3C)  // Error states
+
+// Legacy compatibility aliases (used by existing components)
+val DarkBg             = TatakaeBlack
+val DarkSurface        = TatakaeSurface
+val AuraPink           = CrimsonSecondary   // Remap pink → crimson
+val AuraBlue           = CrimsonPrimary     // Remap blue → deep crimson
+val AuraPurple         = CrimsonPrimary     // Remap purple → deep crimson
+val AuraIndigo         = TatakaeSurface     // Remap indigo → surface
+
+// Glassmorphism replacements (now solid dark)
+val GlassBgDark        = Color(0xFF141414)
+val GlassBgLight       = Color(0xFFF5F5F5)
+val GlassBorderDark    = Color(0xFF2A2A2A)
+val GlassBorderLight   = Color(0x3B000000)
+
+// Material mappings
+val PrimaryDark        = CrimsonSecondary
+val SecondaryDark      = CrimsonPrimary
+val TertiaryDark       = TextGray
+val PrimaryLight       = CrimsonPrimary
+val SecondaryLight     = CrimsonSecondary
+val TertiaryLight      = TextGray
+
+// Light mode backgrounds
+val LightBg            = Color(0xFFF8F8F8)
+val LightSurface       = Color(0xFFFFFFFF)

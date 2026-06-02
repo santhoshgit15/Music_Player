@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
@@ -26,7 +25,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.auramusic.ui.components.GlassCard
 import com.example.auramusic.ui.viewmodel.MusicViewModel
 import com.example.auramusic.theme.*
 
@@ -52,15 +50,19 @@ fun LyricsScreen(
         }
     }
 
+    // Blend dominant artwork color with deep black background
+    val dominantColor = colors.getOrElse(0) { CrimsonSecondary }
+    val secondaryColor = colors.getOrElse(1) { TatakaeBlack }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        colors[0].copy(alpha = 0.45f),
-                        colors[1].copy(alpha = 0.35f),
-                        DarkBg.copy(alpha = 0.95f)
+                        dominantColor.copy(alpha = 0.25f),
+                        secondaryColor.copy(alpha = 0.15f),
+                        TatakaeBlack
                     )
                 )
             )
@@ -79,10 +81,10 @@ fun LyricsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "COSMIC LYRICS",
+                    text = "LYRICS",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = TextGray,
                     letterSpacing = 4.sp
                 )
 
@@ -90,7 +92,7 @@ fun LyricsScreen(
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = "Close",
-                        tint = Color.White,
+                        tint = TextWhite,
                         modifier = Modifier.size(28.dp)
                     )
                 }
@@ -101,7 +103,11 @@ fun LyricsScreen(
             // Scrolling Synced Lyrics view
             if (lyrics.isEmpty()) {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text("No lyrics available for this frequency", color = Color.White.copy(alpha = 0.4f))
+                    Text(
+                        text = "No synced lyrics available.",
+                        color = TextGray,
+                        fontSize = 14.sp
+                    )
                 }
             } else {
                 LazyColumn(
@@ -129,7 +135,7 @@ fun LyricsScreen(
                         ) {
                             Text(
                                 text = lineText,
-                                color = if (isActive) AuraBlue else Color.White.copy(alpha = opacity),
+                                color = if (isActive) CrimsonSecondary else TextWhite.copy(alpha = opacity),
                                 fontSize = if (isActive) 22.sp else 17.sp,
                                 fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
                                 textAlign = TextAlign.Center,

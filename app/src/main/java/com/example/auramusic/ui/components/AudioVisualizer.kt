@@ -9,9 +9,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import com.example.auramusic.theme.AuraBlue
-import com.example.auramusic.theme.AuraPink
-import com.example.auramusic.theme.AuraPurple
+import com.example.auramusic.theme.CrimsonPrimary
+import com.example.auramusic.theme.CrimsonSecondary
+import com.example.auramusic.theme.CrimsonDim
 import kotlin.math.sin
 
 @Composable
@@ -70,9 +70,9 @@ fun AudioVisualizer(
             }
 
             val color = when (i) {
-                0 -> AuraPurple
-                1 -> AuraPink
-                else -> AuraBlue
+                0 -> CrimsonPrimary
+                1 -> CrimsonSecondary
+                else -> CrimsonDim
             }
 
             drawPath(
@@ -80,7 +80,7 @@ fun AudioVisualizer(
                 brush = Brush.horizontalGradient(
                     colors = listOf(
                         color.copy(alpha = 0.05f),
-                        color.copy(alpha = 0.6f),
+                        color.copy(alpha = 0.7f),
                         color.copy(alpha = 0.05f)
                     )
                 ),

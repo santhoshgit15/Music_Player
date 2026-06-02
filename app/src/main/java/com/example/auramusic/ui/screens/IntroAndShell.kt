@@ -2,9 +2,9 @@ package com.example.auramusic.ui.screens
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,9 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,97 +44,147 @@ import kotlinx.coroutines.*
 fun SplashScreen(
     onSplashFinished: () -> Unit
 ) {
-    val scale = remember { Animatable(0.5f) }
-    val rotation = remember { Animatable(0f) }
+    val scale = remember { Animatable(0.6f) }
     val alpha = remember { Animatable(0f) }
+
+    // Waveform pulse animation behind the logo
+    val pulseTransition = rememberInfiniteTransition(label = "pulse_transition")
+    val pulseScale by pulseTransition.animateFloat(
+        initialValue = 1.0f,
+        targetValue = 1.5f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, easing = EaseInOutSine),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulse_scale"
+    )
+    val pulseAlpha by pulseTransition.animateFloat(
+        initialValue = 0.6f,
+        targetValue = 0.0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, easing = EaseInOutSine),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulse_alpha"
+    )
 
     LaunchedEffect(Unit) {
         launch {
             scale.animateTo(
                 targetValue = 1.0f,
-                animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow)
-            )
-        }
-        launch {
-            rotation.animateTo(
-                targetValue = 360f,
-                animationSpec = tween(durationMillis = 1500, easing = EaseOutCubic)
+                animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow)
             )
         }
         launch {
             alpha.animateTo(
                 targetValue = 1.0f,
-                animationSpec = tween(durationMillis = 1000)
+                animationSpec = tween(durationMillis = 350)
             )
         }
-        delay(2200)
-        // Transition to next screen
-        alpha.animateTo(0f, animationSpec = tween(durationMillis = 500))
+        // 700ms splash duration as requested
+        delay(700)
+        alpha.animateTo(0f, animationSpec = tween(durationMillis = 250))
         onSplashFinished()
     }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.radialGradient(
-                    colors = listOf(Color(0xFF2C1654), DarkBg),
-                    radius = 1200f
-                )
-            ),
+            .background(TatakaeBlack),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.scale(scale.value)
         ) {
+            // Pulse waveform ring in background
             Box(
-                modifier = Modifier
-                    .size(130.dp)
-                    .rotate(rotation.value)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.sweepGradient(
-                            colors = listOf(AuraPurple, AuraPink, AuraBlue, AuraPurple)
-                        )
-                    ),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(160.dp)
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(130.dp)
+                        .scale(pulseScale)
+                        .clip(CircleShape)
+                        .background(CrimsonGlow.copy(alpha = pulseAlpha))
+                )
+
+                // Central Logo Circle
                 Box(
                     modifier = Modifier
                         .size(110.dp)
                         .clip(CircleShape)
-                        .background(DarkBg),
+                        .background(TatakaeSurface),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.MusicNote,
-                        contentDescription = "Logo",
-                        tint = AuraPink,
-                        modifier = Modifier.size(60.dp)
-                    )
+                    // Custom Canvas: Crossed swords & Mikasa's Crimson Scarf
+                    Canvas(modifier = Modifier.size(80.dp)) {
+                        val w = size.width
+                        val h = size.height
+
+                        // Crossed Swords (Scout regiment ultra-hard steel blades)
+                        // Left-to-right sword
+                        drawLine(
+                            color = Color(0xFFCCCCCC),
+                            start = Offset(w * 0.2f, h * 0.8f),
+                            end = Offset(w * 0.8f, h * 0.2f),
+                            strokeWidth = 5f
+                        )
+                        // Right-to-left sword
+                        drawLine(
+                            color = Color(0xFFCCCCCC),
+                            start = Offset(w * 0.8f, h * 0.8f),
+                            end = Offset(w * 0.2f, h * 0.2f),
+                            strokeWidth = 5f
+                        )
+                        // Crossguards
+                        drawCircle(color = CrimsonPrimary, radius = 5f, center = Offset(w * 0.36f, h * 0.64f))
+                        drawCircle(color = CrimsonPrimary, radius = 5f, center = Offset(w * 0.64f, h * 0.64f))
+
+                        // Iconic crimson scarf draped across the swords
+                        val scarfPath = Path().apply {
+                            moveTo(w * 0.35f, h * 0.45f)
+                            quadraticBezierTo(
+                                w * 0.5f, h * 0.6f,
+                                w * 0.65f, h * 0.45f
+                            )
+                            quadraticBezierTo(
+                                w * 0.75f, h * 0.6f,
+                                w * 0.62f, h * 0.8f
+                            )
+                            quadraticBezierTo(
+                                w * 0.5f, h * 0.7f,
+                                w * 0.38f, h * 0.8f
+                            )
+                            close()
+                        }
+                        drawPath(path = scarfPath, color = CrimsonSecondary)
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "AURA MUSIC",
-                fontSize = 32.sp,
+                text = "TATAKAE",
+                fontSize = 36.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 6.sp,
-                color = Color.White,
-                modifier = Modifier.rotate(rotation.value / 24)
+                letterSpacing = 8.sp,
+                color = TextWhite,
+                fontFamily = TatakaeTypography.labelLarge.fontFamily
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Vibe in Neon Frequencies",
-                fontSize = 14.sp,
+                text = "Keep Moving Forward",
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Light,
-                color = AuraBlue.copy(alpha = alpha.value),
-                letterSpacing = 2.sp
+                color = CrimsonSecondary.copy(alpha = alpha.value),
+                letterSpacing = 3.sp,
+                fontFamily = TatakaeTypography.labelMedium.fontFamily
             )
         }
     }
@@ -159,12 +212,11 @@ fun ShellScreen(
 
     val currentSong by musicViewModel.currentSong.collectAsStateWithLifecycle()
     val isPlaying by musicViewModel.isPlaying.collectAsStateWithLifecycle()
-    val isDark = isSystemInDarkTheme()
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(TatakaeBlack)
     ) {
         // Core Tab Contents
         Column(
@@ -235,7 +287,7 @@ fun ShellScreen(
                     }
                 }
 
-                // 2. Glassmorphic Bottom Tab Navigation
+                // 2. Premium Solid Dark Bottom Tab Navigation
                 GlassmorphicBottomBar(
                     activeTab = activeTab,
                     onTabSelected = { activeTab = it }
@@ -312,15 +364,15 @@ fun MiniPlayerBar(
             .height(68.dp)
             .clickable { onExpandClick() },
         borderRadius = 20.dp,
-        glowColor = AuraPink.copy(alpha = 0.3f)
+        glowColor = CrimsonSecondary.copy(alpha = 0.2f)
     ) {
-        // Progressive thin line at the bottom representing music playback
+        // Progress indicator at the bottom representing music playback
         Box(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth(progressPercent)
-                .height(2.dp)
-                .background(Brush.horizontalGradient(colors = listOf(AuraPurple, AuraPink, AuraBlue)))
+                .height(2.5.dp)
+                .background(CrimsonSecondary)
         )
 
         Row(
@@ -334,7 +386,7 @@ fun MiniPlayerBar(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF1E1A2B)),
+                    .background(TatakaeSurface),
                 contentAlignment = Alignment.Center
             ) {
                 AsyncImage(
@@ -353,14 +405,14 @@ fun MiniPlayerBar(
             ) {
                 Text(
                     text = song.title,
-                    color = Color.White,
+                    color = TextWhite,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1
                 )
                 Text(
                     text = song.artist,
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = TextGray,
                     fontSize = 11.sp,
                     maxLines = 1
                 )
@@ -377,7 +429,7 @@ fun MiniPlayerBar(
                 Icon(
                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                     contentDescription = "Play/Pause",
-                    tint = Color.White,
+                    tint = TextWhite,
                     modifier = Modifier.size(28.dp)
                 )
             }
@@ -386,7 +438,7 @@ fun MiniPlayerBar(
                 Icon(
                     imageVector = Icons.Default.SkipNext,
                     contentDescription = "Skip Next",
-                    tint = Color.White,
+                    tint = TextWhite,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -404,7 +456,7 @@ fun GlassmorphicBottomBar(
             .fillMaxWidth()
             .height(72.dp),
         borderRadius = 24.dp,
-        glowColor = AuraPurple.copy(alpha = 0.3f)
+        glowColor = CrimsonPrimary.copy(alpha = 0.15f)
     ) {
         Row(
             modifier = Modifier.fillMaxSize(),
@@ -424,7 +476,7 @@ fun GlassmorphicBottomBar(
                     Icon(
                         imageVector = if (isActive) tab.activeIcon else tab.inactiveIcon,
                         contentDescription = tab.title,
-                        tint = if (isActive) AuraPink else Color.White.copy(alpha = 0.5f),
+                        tint = if (isActive) CrimsonSecondary else TextGray,
                         modifier = Modifier.size(26.dp)
                     )
                     Spacer(modifier = Modifier.height(2.dp))
@@ -432,7 +484,7 @@ fun GlassmorphicBottomBar(
                         text = tab.title,
                         fontSize = 10.sp,
                         fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isActive) AuraPink else Color.White.copy(alpha = 0.5f)
+                        color = if (isActive) CrimsonSecondary else TextGray
                     )
                 }
             }

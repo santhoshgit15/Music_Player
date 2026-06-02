@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import coil.compose.AsyncImage
-import com.example.auramusic.ui.components.GlassCard
+import com.example.auramusic.ui.components.DarkCard
 import com.example.auramusic.ui.viewmodel.HomeViewModel
 import com.example.auramusic.ui.viewmodel.MusicViewModel
 import com.example.auramusic.theme.*
@@ -42,18 +42,19 @@ fun FavoritesScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
+            .background(TatakaeBlack)
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(top = 28.dp, bottom = 40.dp)
     ) {
         // 1. Header Banner
         item {
-            GlassCard(
+            DarkCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(130.dp),
                 borderRadius = 22.dp,
-                glowColor = AuraPink.copy(alpha = 0.4f)
+                glowColor = CrimsonSecondary.copy(alpha = 0.15f)
             ) {
                 Row(
                     modifier = Modifier
@@ -65,28 +66,30 @@ fun FavoritesScreen(
                         modifier = Modifier
                             .size(76.dp)
                             .clip(CircleShape)
-                            .background(AuraPink.copy(alpha = 0.2f)),
+                            .background(CrimsonGlow),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Favorite,
                             contentDescription = "Favorite",
-                            tint = AuraPink,
+                            tint = CrimsonSecondary,
                             modifier = Modifier.size(38.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(20.dp))
                     Column {
                         Text(
-                            text = "Aura Favorites",
+                            text = "Favorites",
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = TextWhite,
+                            letterSpacing = 0.5.sp
                         )
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "${favoriteSongs.size} tracks resonated with you",
+                            text = "${favoriteSongs.size} tracks added",
                             fontSize = 12.sp,
-                            color = Color.White.copy(alpha = 0.6f)
+                            color = TextGray
                         )
                     }
                 }
@@ -102,7 +105,7 @@ fun FavoritesScreen(
                 ) {
                     // Play All
                     Box(modifier = Modifier.weight(1f)) {
-                        GlassCard(
+                        DarkCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(50.dp)
@@ -114,16 +117,16 @@ fun FavoritesScreen(
                                 horizontalArrangement = Arrangement.Center,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Default.PlayArrow, contentDescription = "Play", tint = AuraBlue)
+                                Icon(Icons.Default.PlayArrow, contentDescription = "PlayAll", tint = CrimsonSecondary)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Play All", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text("Play All", color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
 
                     // Shuffle
                     Box(modifier = Modifier.weight(1f)) {
-                        GlassCard(
+                        DarkCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(50.dp)
@@ -135,9 +138,9 @@ fun FavoritesScreen(
                                 horizontalArrangement = Arrangement.Center,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Default.Shuffle, contentDescription = "Shuffle", tint = AuraPink)
+                                Icon(Icons.Default.Shuffle, contentDescription = "ShufflePlay", tint = CrimsonSecondary)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Shuffle Play", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text("Shuffle Play", color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -155,15 +158,15 @@ fun FavoritesScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Your heart hasn't vibrated to any song yet.",
-                        color = Color.White.copy(alpha = 0.4f),
+                        text = "No tracks added to favorites yet.",
+                        color = TextGray,
                         fontSize = 13.sp
                     )
                 }
             }
         } else {
             items(favoriteSongs) { song ->
-                GlassCard(
+                DarkCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(64.dp)
@@ -180,6 +183,7 @@ fun FavoritesScreen(
                             modifier = Modifier
                                 .size(42.dp)
                                 .clip(RoundedCornerShape(8.dp))
+                                .background(TatakaeSurface)
                         ) {
                             AsyncImage(
                                 model = song.artworkUri,
@@ -191,15 +195,15 @@ fun FavoritesScreen(
                         Spacer(modifier = Modifier.width(12.dp))
 
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(song.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                            Text(song.artist, color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp, maxLines = 1)
+                            Text(song.title, color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(song.artist, color = TextGray, fontSize = 10.sp, maxLines = 1)
                         }
 
                         IconButton(onClick = { musicViewModel.toggleFavorite(song) }) {
                             Icon(
                                 imageVector = Icons.Default.Favorite,
                                 contentDescription = "Liked",
-                                tint = AuraPink
+                                tint = CrimsonSecondary
                             )
                         }
                     }

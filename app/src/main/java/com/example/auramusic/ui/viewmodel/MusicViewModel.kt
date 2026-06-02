@@ -29,8 +29,8 @@ class MusicViewModel(
     val repeatMode = playbackConnection.repeatMode
     val volume = playbackConnection.volume
 
-    // Dynamic Artwork Colors State Flow for Glassmorphic backgrounds (purple/blue/pink default)
-    private val _artworkColors = MutableStateFlow(listOf(Color(0xFF8E2DE2), Color(0xFF4A00E0)))
+    // Dynamic Artwork Colors State Flow for backgrounds (crimson/black default)
+    private val _artworkColors = MutableStateFlow(listOf(Color(0xFFA30015), Color(0xFF050505)))
     val artworkColors: StateFlow<List<Color>> = _artworkColors.asStateFlow()
 
     // Sleep Timer Remaining Time (in Seconds), 0 means timer is not running
@@ -140,8 +140,8 @@ class MusicViewModel(
                 bitmap?.let { bmp ->
                     Palette.from(bmp).generate { palette ->
                         palette?.let { pal ->
-                            val startColor = pal.getVibrantColor(0xFF8E2DE2.toInt())
-                            val endColor = pal.getDarkMutedColor(0xFF4A00E0.toInt())
+                            val startColor = pal.getVibrantColor(0xFFA30015.toInt())
+                            val endColor = pal.getDarkMutedColor(0xFF050505.toInt())
                             _artworkColors.value = listOf(Color(startColor), Color(endColor))
                         }
                     }
@@ -153,8 +153,8 @@ class MusicViewModel(
     }
 
     private fun resetArtworkColors() {
-        // Default modern gradient (Aura gradient: Purple to Deep Violet-Blue)
-        _artworkColors.value = listOf(Color(0xFF7F00FF), Color(0xFFE100FF))
+        // Default modern gradient (Tatakae premium gradient: Crimson Red to Deep Black)
+        _artworkColors.value = listOf(Color(0xFFD1112E), Color(0xFF050505))
     }
 
     // Generates a mock lyrics list for testing and synchronized scrolling.
@@ -162,20 +162,20 @@ class MusicViewModel(
         val song = currentSong.value ?: return emptyList()
         val durationMs = duration.value.coerceAtLeast(30000L)
         
-        // Let's create beautiful anime-themed synchronized scrolling lyrics!
+        // Let's create beautiful Attack on Titan / Mikasa themed synchronized scrolling lyrics!
         return listOf(
-            0L to "✨ ${song.title} - Playing on Aura Music ✨",
-            (durationMs * 0.05).toLong() to "I can feel the resonance in the silent air...",
-            (durationMs * 0.12).toLong() to "Gliding through the stardust, without a single care.",
-            (durationMs * 0.20).toLong() to "All the neon lights of the cyberpunk bay,",
-            (durationMs * 0.28).toLong() to "Guiding my lonely heart all through the dark gray.",
-            (durationMs * 0.38).toLong() to "🌸 Chorus: Let your voice sound in my dreams...",
-            (durationMs * 0.46).toLong() to "Nothing is as far or as distant as it seems!",
-            (durationMs * 0.54).toLong() to "We are flowing through the waves of time,",
-            (durationMs * 0.62).toLong() to "Matching every beat in this cybernetic rhyme.",
-            (durationMs * 0.72).toLong() to "Looking at the visualizer's glowing heights,",
-            (durationMs * 0.80).toLong() to "Bathing in the violet-purple-indigo nights...",
-            (durationMs * 0.88).toLong() to "💫 Aura Music - Feel the flow in your soul 💫",
+            0L to "⚔️ ${song.title} - Playing on TATAKAE ⚔️",
+            (durationMs * 0.05).toLong() to "If we don't fight, we can't win...",
+            (durationMs * 0.12).toLong() to "The world is cruel, but also very beautiful.",
+            (durationMs * 0.20).toLong() to "No matter how scary the battlefield is,",
+            (durationMs * 0.28).toLong() to "Tatakae... keep moving forward.",
+            (durationMs * 0.38).toLong() to "🧣 Chorus: I will wrap this scarf around you...",
+            (durationMs * 0.46).toLong() to "As many times as it takes, forever and ever!",
+            (durationMs * 0.54).toLong() to "We are soldiers, sworn to give our hearts,",
+            (durationMs * 0.62).toLong() to "Standing tall when the storm of battle starts.",
+            (durationMs * 0.72).toLong() to "Drums of freedom echo through the night,",
+            (durationMs * 0.80).toLong() to "Bathing in the scarlet, bloody crimson light...",
+            (durationMs * 0.88).toLong() to "🧣 TATAKAE - Fight for what you love 🧣",
             (durationMs * 0.95).toLong() to "Thank you for listening..."
         )
     }

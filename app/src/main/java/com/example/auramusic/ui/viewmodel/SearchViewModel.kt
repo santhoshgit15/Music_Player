@@ -20,7 +20,7 @@ class SearchViewModel(
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
-    private val _searchHistory = MutableStateFlow(listOf("Lofi", "Synthwave", "Cyberpunk", "Tokyo", "Dream"))
+    private val _searchHistory = MutableStateFlow(listOf("Orchestral", "Acoustic", "Mikasa", "Tatakae", "Scarf", "Bass"))
     val searchHistory: StateFlow<List<String>> = _searchHistory.asStateFlow()
 
     val searchResults: StateFlow<SearchResult> = _searchQuery

@@ -26,6 +26,7 @@ import androidx.navigation3.runtime.NavKey
 import coil.compose.AsyncImage
 import com.example.auramusic.data.repository.Song
 import com.example.auramusic.ui.components.GlassCard
+import com.example.auramusic.ui.components.DarkCard
 import com.example.auramusic.ui.viewmodel.HomeViewModel
 import com.example.auramusic.ui.viewmodel.MusicViewModel
 import com.example.auramusic.theme.*
@@ -43,6 +44,7 @@ fun HomeScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
+            .background(TatakaeBlack)
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
         contentPadding = PaddingValues(top = 28.dp, bottom = 40.dp)
@@ -54,18 +56,104 @@ fun HomeScreen(
                     text = viewModel.greetingText,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = TextWhite,
                     letterSpacing = 1.sp
                 )
                 Text(
-                    text = "Let the frequencies flow through your soul",
+                    text = "Keep Moving Forward",
                     fontSize = 13.sp,
-                    color = Color.White.copy(alpha = 0.5f)
+                    color = CrimsonSecondary,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.5.sp
                 )
             }
         }
 
-        // 2. Animated Quick Actions Row
+        // 2. Continue Listening Card (if there is recently played history)
+        if (recentlyPlayed.isNotEmpty()) {
+            val lastSong = recentlyPlayed.first()
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Continue Listening",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextWhite,
+                        letterSpacing = 0.5.sp
+                    )
+                    
+                    DarkCard(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(96.dp)
+                            .clickable {
+                                musicViewModel.playSong(recentlyPlayed, 0)
+                            },
+                        borderRadius = 18.dp,
+                        glowColor = CrimsonPrimary.copy(alpha = 0.1f)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(72.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(TatakaeSurface)
+                            ) {
+                                AsyncImage(
+                                    model = lastSong.artworkUri,
+                                    contentDescription = "Cover",
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                            
+                            Spacer(modifier = Modifier.width(16.dp))
+                            
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    text = lastSong.title,
+                                    color = TextWhite,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = lastSong.artist,
+                                    color = TextGray,
+                                    fontSize = 12.sp,
+                                    maxLines = 1
+                                )
+                            }
+                            
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .background(CrimsonSecondary),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.PlayArrow,
+                                    contentDescription = "Play",
+                                    tint = TextWhite,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. Tactile Quick Actions Row
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -73,7 +161,7 @@ fun HomeScreen(
             ) {
                 // Play Favorite Quick Action
                 Box(modifier = Modifier.weight(1f)) {
-                    GlassCard(
+                    DarkCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(78.dp)
@@ -82,33 +170,33 @@ fun HomeScreen(
                                     musicViewModel.playSong(favoriteSongs, 0)
                                 }
                             },
-                        borderRadius = 18.dp,
-                        glowColor = AuraPink.copy(alpha = 0.2f)
+                        borderRadius = 16.dp,
+                        glowColor = CrimsonSecondary.copy(alpha = 0.15f)
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(horizontal = 16.dp),
+                                .padding(horizontal = 14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
                                 modifier = Modifier
                                     .size(38.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(AuraPink),
+                                    .background(CrimsonSecondary),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Favorite,
                                     contentDescription = "Favs",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
+                                    tint = TextWhite,
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
-                            Spacer(modifier = Modifier.width(12.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
                             Column {
-                                Text("Play Favorites", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                Text("${favoriteSongs.size} tracks", color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp)
+                                Text("Favorites", color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text("${favoriteSongs.size} tracks", color = TextGray, fontSize = 10.sp)
                             }
                         }
                     }
@@ -116,7 +204,7 @@ fun HomeScreen(
 
                 // Random Shuffle Quick Action
                 Box(modifier = Modifier.weight(1f)) {
-                    GlassCard(
+                    DarkCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(78.dp)
@@ -126,33 +214,33 @@ fun HomeScreen(
                                     musicViewModel.playSong(allSongs.shuffled(), 0)
                                 }
                             },
-                        borderRadius = 18.dp,
-                        glowColor = AuraBlue.copy(alpha = 0.2f)
+                        borderRadius = 16.dp,
+                        glowColor = CrimsonPrimary.copy(alpha = 0.1f)
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(horizontal = 16.dp),
+                                .padding(horizontal = 14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
                                 modifier = Modifier
                                     .size(38.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(AuraBlue),
+                                    .background(TatakaeSurface),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Shuffle,
                                     contentDescription = "Shuffle",
-                                    tint = Color.Black,
-                                    modifier = Modifier.size(20.dp)
+                                    tint = CrimsonSecondary,
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
-                            Spacer(modifier = Modifier.width(12.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
                             Column {
-                                Text("Lucky Shuffle", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                Text("Mix frequencies", color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp)
+                                Text("Tactile Shuffle", color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text("Mix battlefield", color = TextGray, fontSize = 10.sp)
                             }
                         }
                     }
@@ -160,28 +248,29 @@ fun HomeScreen(
             }
         }
 
-        // 3. Recently Played Carousel
+        // 4. Recently Played Carousel
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     text = "Recently Played",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = TextWhite,
+                    letterSpacing = 0.5.sp
                 )
 
                 if (recentlyPlayed.isEmpty()) {
-                    GlassCard(
+                    DarkCard(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(130.dp),
-                        borderRadius = 20.dp
+                            .height(110.dp),
+                        borderRadius = 18.dp
                     ) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text(
-                                "No recently played tracks.\nGo play some beats!",
-                                color = Color.White.copy(alpha = 0.4f),
-                                fontSize = 13.sp,
+                                "No recently played tracks.",
+                                color = TextGray,
+                                fontSize = 12.sp,
                                 modifier = Modifier.padding(16.dp)
                             )
                         }
@@ -200,8 +289,8 @@ fun HomeScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(110.dp)
-                                        .clip(RoundedCornerShape(20.dp))
-                                        .background(Color(0xFF1B182B))
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .background(TatakaeSurface)
                                 ) {
                                     AsyncImage(
                                         model = song.artworkUri,
@@ -212,14 +301,14 @@ fun HomeScreen(
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     text = song.title,
-                                    color = Color.White,
+                                    color = TextWhite,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1
                                 )
                                 Text(
                                     text = song.artist,
-                                    color = Color.White.copy(alpha = 0.5f),
+                                    color = TextGray,
                                     fontSize = 10.sp,
                                     maxLines = 1
                                 )
@@ -230,14 +319,15 @@ fun HomeScreen(
             }
         }
 
-        // 4. Trending Playlists Recommendation
+        // 5. Tactical Recommendations (Attack on Titan themed)
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Cyber Recommendations",
+                    text = "Tactical Selections",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = TextWhite,
+                    letterSpacing = 0.5.sp
                 )
 
                 LazyRow(
@@ -245,19 +335,19 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     items(viewModel.trendingPlaylists) { plist ->
-                        GlassCard(
+                        DarkCard(
                             modifier = Modifier
-                                .width(220.dp)
+                                .width(230.dp)
                                 .height(120.dp),
-                            borderRadius = 22.dp,
-                            glowColor = Color(plist.gradientColors[0]).copy(alpha = 0.4f)
+                            borderRadius = 20.dp,
+                            glowColor = Color(plist.gradientColors[0]).copy(alpha = 0.3f)
                         ) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .background(
                                         Brush.linearGradient(
-                                            colors = plist.gradientColors.map { Color(it).copy(alpha = 0.15f) }
+                                            colors = plist.gradientColors.map { Color(it).copy(alpha = 0.12f) }
                                         )
                                     )
                                     .padding(16.dp)
@@ -265,13 +355,14 @@ fun HomeScreen(
                                 Column(modifier = Modifier.align(Alignment.BottomStart)) {
                                     Text(
                                         text = plist.name,
-                                        color = Color.White,
+                                        color = TextWhite,
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold
                                     )
+                                    Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = plist.description,
-                                        color = Color.White.copy(alpha = 0.6f),
+                                        color = TextGray,
                                         fontSize = 10.sp,
                                         maxLines = 2
                                     )
@@ -281,10 +372,9 @@ fun HomeScreen(
                                     modifier = Modifier
                                         .size(34.dp)
                                         .clip(CircleShape)
-                                        .background(Color(plist.gradientColors[0]))
+                                        .background(CrimsonSecondary)
                                         .align(Alignment.TopEnd)
                                         .clickable {
-                                            // Play general queue
                                             val queue = musicViewModel.getQueue()
                                             if (queue.isNotEmpty()) {
                                                 musicViewModel.playSong(queue.shuffled(), 0)
@@ -295,7 +385,7 @@ fun HomeScreen(
                                     Icon(
                                         imageVector = Icons.Default.PlayArrow,
                                         contentDescription = "Play",
-                                        tint = Color.White,
+                                        tint = TextWhite,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -306,27 +396,28 @@ fun HomeScreen(
             }
         }
 
-        // 5. Featured Most Played tracks
+        // 6. Featured Top Played Tracks (Most Played)
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Most Resonant Beats",
+                    text = "Top Resonant Tracks",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    color = TextWhite,
+                    letterSpacing = 0.5.sp
                 )
 
                 if (mostPlayed.isEmpty()) {
-                    GlassCard(
+                    DarkCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(80.dp),
-                        borderRadius = 20.dp
+                        borderRadius = 18.dp
                     ) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text(
-                                "No dynamic logs yet. Plays will accumulate here!",
-                                color = Color.White.copy(alpha = 0.4f),
+                                "No tracks logged yet.",
+                                color = TextGray,
                                 fontSize = 12.sp
                             )
                         }
@@ -336,7 +427,7 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         mostPlayed.forEachIndexed { index, song ->
-                            GlassCard(
+                            DarkCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(64.dp)
@@ -351,7 +442,7 @@ fun HomeScreen(
                                 ) {
                                     Text(
                                         text = "#${index + 1}",
-                                        color = AuraPink,
+                                        color = CrimsonSecondary,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.width(32.dp)
@@ -361,6 +452,7 @@ fun HomeScreen(
                                         modifier = Modifier
                                             .size(42.dp)
                                             .clip(RoundedCornerShape(8.dp))
+                                            .background(TatakaeSurface)
                                     ) {
                                         AsyncImage(
                                             model = song.artworkUri,
@@ -372,15 +464,26 @@ fun HomeScreen(
                                     Spacer(modifier = Modifier.width(12.dp))
 
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(song.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                        Text(song.artist, color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp, maxLines = 1)
+                                        Text(
+                                            text = song.title,
+                                            color = TextWhite,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1
+                                        )
+                                        Text(
+                                            text = song.artist,
+                                            color = TextGray,
+                                            fontSize = 10.sp,
+                                            maxLines = 1
+                                        )
                                     }
 
                                     Text(
                                         text = "${song.playCount} plays",
-                                        color = AuraBlue,
+                                        color = TextGray,
                                         fontSize = 11.sp,
-                                        fontWeight = FontWeight.Light
+                                        fontWeight = FontWeight.Medium
                                     )
                                 }
                             }

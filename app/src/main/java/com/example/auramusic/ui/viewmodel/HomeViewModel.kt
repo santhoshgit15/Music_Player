@@ -34,17 +34,17 @@ class HomeViewModel(
         get() {
             val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
             return when (hour) {
-                in 5..11 -> "Good Morning, Listener 🌸"
-                in 12..16 -> "Good Afternoon, Sailor 🌊"
-                in 17..21 -> "Good Evening, Neon Rider ✨"
-                else -> "Welcome to the Night, Dreamer 🌙"
+                in 5..11 -> "Good Morning, Soldier ⚔️"
+                in 12..16 -> "Good Afternoon, Tactician 🗺️"
+                in 17..21 -> "Good Evening, Survivor 🧣"
+                else -> "Midnight Watch, Scout 🐎"
             }
         }
 
     val trendingPlaylists: List<RecommendationPlaylist> = listOf(
-        RecommendationPlaylist(101, "Synthwave Dreams", "Retrofuturistic basslines & synth leads", listOf(0xFF8A2387, 0xFFE94057, 0xFFF27121)),
-        RecommendationPlaylist(102, "Cyber Chillout", "Lofi frequencies for deep coding sessions", listOf(0xFF00C9FF, 0xFF92FE9D)),
-        RecommendationPlaylist(103, "Tokyo Night Drive", "J-Pop and dynamic electronic melodies", listOf(0xFF4A00E0, 0xFF8E2DE2)),
-        RecommendationPlaylist(104, "Aura Resonance", "Ambient glowing soundscapes for focus", listOf(0xFFF12711, 0xFFF5AF19))
+        RecommendationPlaylist(101, "Tatakae Echoes", "Orchestral war cries and heavy brass choruses", listOf(0xFF5A0010, 0xFFA30015)),
+        RecommendationPlaylist(102, "Mikasa's Serenade", "Melancholic acoustic guitar strings for focus", listOf(0xFF101010, 0xFF5A0010)),
+        RecommendationPlaylist(103, "Shiganshina Anthems", "Cinematic dark brass and stately strings", listOf(0xFFA30015, 0xFFD1112E)),
+        RecommendationPlaylist(104, "Wall Rose Ambient", "Quiet metallic soundscapes before the battle", listOf(0xFF161616, 0xFFA30015))
     )
 }

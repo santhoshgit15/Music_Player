@@ -2,16 +2,15 @@ package com.example.auramusic.ui.screens
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,23 +18,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.media3.common.Player
 import coil.compose.AsyncImage
-import com.example.auramusic.data.playback.PlaybackState
-import com.example.auramusic.ui.components.AudioVisualizer
-import com.example.auramusic.ui.components.GlassCard
+import com.example.auramusic.ui.components.*
 import com.example.auramusic.ui.viewmodel.MusicViewModel
 import com.example.auramusic.theme.*
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/**
+ * A redesigned FullPlayerScreen presenting a premium, minimalist, hardware-inspired interface.
+ * Mimics high-end Braun audio equipment, classic turntables, and vintage synthesizers.
+ */
 @Composable
 fun FullPlayerScreen(
     viewModel: MusicViewModel,
@@ -44,45 +48,43 @@ fun FullPlayerScreen(
 ) {
     val song by viewModel.currentSong.collectAsStateWithLifecycle()
     val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
-    val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
     val progress by viewModel.currentPosition.collectAsStateWithLifecycle()
     val duration by viewModel.duration.collectAsStateWithLifecycle()
     val shuffle by viewModel.shuffleMode.collectAsStateWithLifecycle()
     val repeat by viewModel.repeatMode.collectAsStateWithLifecycle()
     val volume by viewModel.volume.collectAsStateWithLifecycle()
 
-    // Dynamic cover colors (dynamic background)
+    // Dynamic dynamic artwork colors for soft background glow
     val colors by viewModel.artworkColors.collectAsStateWithLifecycle()
+    val dominantColor = colors.getOrElse(0) { CrimsonSecondary }
+    val secondaryColor = colors.getOrElse(1) { TatakaeBlack }
 
-    val progressPercent = if (duration > 0) progress.toFloat() / duration.toFloat() else 0f
-
-    // Standard infinite rotation animation for the Album Art Cover (rotates only when playing)
+    // Vinyl infinite rotation angle
     val infiniteTransition = rememberInfiniteTransition(label = "vinyl_rotation")
     val rotationAngle by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 20000, easing = LinearEasing),
+            animation = tween(durationMillis = 18000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "angle"
     )
 
-    // Breathing cover art scale animation depending on playback
-    val scaleTransition = rememberInfiniteTransition(label = "cover_scale")
-    val breathingScale by scaleTransition.animateFloat(
-        initialValue = 0.95f,
-        targetValue = 1.05f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2000, easing = EaseInOutSine),
-            repeatMode = RepeatMode.Reverse
+    // Animated Mechanical Tone-Arm Rotation Angle.
+    // Pivots smoothly onto the vinyl when music is playing (26 degrees), returns to rest position (0 degrees) when paused.
+    val toneArmAngle by animateFloatAsState(
+        targetValue = if (isPlaying) 26f else 0f,
+        animationSpec = spring(
+            dampingRatio = 0.58f,
+            stiffness = Spring.StiffnessLow
         ),
-        label = "scale"
+        label = "tonearm_angle"
     )
 
-    // Like button pop animation state
+    // Favorite heart button press pop animation
     val scope = rememberCoroutineScope()
-    var likeScale = remember { Animatable(1f) }
+    val favoriteScale = remember { Animatable(1f) }
 
     Box(
         modifier = Modifier
@@ -90,124 +92,259 @@ fun FullPlayerScreen(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        colors[0].copy(alpha = 0.35f),
-                        colors[1].copy(alpha = 0.2f),
-                        DarkBg
+                        dominantColor.copy(alpha = 0.12f),
+                        secondaryColor.copy(alpha = 0.05f),
+                        TatakaeBlack
                     )
                 )
             )
     ) {
-        // 1. Interactive Header (Close button & Sleep Timer details)
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = 24.dp),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Spacer(modifier = Modifier.height(28.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onMinimize) {
-                    Icon(
-                        imageVector = Icons.Default.KeyboardArrowDown,
-                        contentDescription = "Minimize",
-                        tint = Color.White,
-                        modifier = Modifier.size(34.dp)
-                    )
-                }
+            // --- 1. Top Section: Header Deck ---
+            Column {
+                Spacer(modifier = Modifier.height(28.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onMinimize) {
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowDown,
+                            contentDescription = "Minimize",
+                            tint = TextWhite,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
 
-                Text(
-                    text = "AURA RESONANCE",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White.copy(alpha = 0.6f),
-                    letterSpacing = 4.sp
-                )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "TATAKAE",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = CrimsonSecondary, // Premium Crimson Red
+                            letterSpacing = 5.sp
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Box(modifier = Modifier.size(16.dp)) {
+                            AudioVisualizer(isPlaying = isPlaying)
+                        }
+                    }
 
-                IconButton(onClick = {}) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Menu",
-                        tint = Color.White
-                    )
+                    IconButton(onClick = {}) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "Menu",
+                            tint = TextWhite.copy(alpha = 0.7f)
+                        )
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(30.dp))
-
-            // 2. Main Centered Album Art Cover (rotating anime-style glass frame)
             song?.let { activeSong ->
+                // --- 2. Turntable Deck Section ---
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
+                        .weight(1.1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    GlassCard(
+                    // Solid dark premium turntable chassis card
+                    DarkCard(
                         modifier = Modifier
-                            .size(300.dp)
-                            .scale(if (isPlaying) breathingScale else 0.96f),
-                        borderRadius = 150.dp, // Circle frame like a gorgeous vinyl disk
-                        glowColor = colors[0].copy(alpha = 0.5f)
+                            .fillMaxWidth()
+                            .height(290.dp),
+                        borderRadius = 20.dp,
+                        glowColor = dominantColor.copy(alpha = 0.12f)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(8.dp)
-                                .clip(CircleShape)
-                        ) {
-                            AsyncImage(
-                                model = activeSong.artworkUri,
-                                contentDescription = "Artwork",
-                                contentScale = ContentScale.Crop,
+                        // Turntable inner layout
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            // Subtle Braun label
+                            Text(
+                                text = "L10 NOW PLAYING DIRECT DRIVE DECK",
+                                fontSize = 8.sp,
+                                color = TextGray.copy(alpha = 0.4f),
+                                letterSpacing = 2.sp,
                                 modifier = Modifier
-                                    .fillMaxSize()
-                                    .rotate(if (isPlaying) rotationAngle else 0f)
+                                    .align(Alignment.TopStart)
+                                    .padding(16.dp)
                             )
 
-                            // Inner vinyl record overlay circle
+                            // A. Rotating Vinyl Album Cover (Offset Left)
                             Box(
                                 modifier = Modifier
-                                    .size(60.dp)
+                                    .size(230.dp)
+                                    .align(Alignment.CenterStart)
+                                    .padding(start = 16.dp)
                                     .clip(CircleShape)
-                                    .background(DarkBg.copy(alpha = 0.9f))
-                                    .border(2.dp, Color.White.copy(alpha = 0.1f), CircleShape)
-                                    .align(Alignment.Center)
+                                    .background(TatakaeBlack)
+                                    .border(1.dp, BorderSubtle, CircleShape),
+                                contentAlignment = Alignment.Center
                             ) {
+                                // Real vinyl grooves background
+                                Canvas(modifier = Modifier.fillMaxSize()) {
+                                    val vinylRadius = size.width / 2
+                                    // Draw subtle metallic/vinyl concentric grooves
+                                    for (r in 1..8) {
+                                        drawCircle(
+                                            color = Color.White.copy(alpha = 0.02f),
+                                            radius = vinylRadius * (0.3f + r * 0.08f),
+                                            style = Stroke(width = 1f)
+                                        )
+                                    }
+                                }
+
+                                // Central Album Artwork
                                 Box(
                                     modifier = Modifier
-                                        .size(16.dp)
+                                        .size(160.dp)
                                         .clip(CircleShape)
-                                        .background(Color.White.copy(alpha = 0.2f))
-                                        .align(Alignment.Center)
-                                )
+                                        .rotate(if (isPlaying) rotationAngle else 0f)
+                                ) {
+                                    AsyncImage(
+                                        model = activeSong.artworkUri,
+                                        contentDescription = "Artwork",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+
+                                // Center Spindle Cap (Metal center piece)
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(CircleShape)
+                                        .background(TatakaeSurface)
+                                        .border(2.dp, BorderActive, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    // Spindle pin
+                                    Box(
+                                        modifier = Modifier
+                                            .size(8.dp)
+                                            .clip(CircleShape)
+                                            .background(
+                                                Brush.radialGradient(
+                                                    colors = listOf(CrimsonSecondary, CrimsonPrimary)
+                                                )
+                                            )
+                                    )
+                                }
+                            }
+
+                            // B. Animated Mechanical Tone-Arm Box (Pivot Top Right)
+                            Box(
+                                modifier = Modifier
+                                    .width(80.dp)
+                                    .height(240.dp)
+                                    .align(Alignment.TopEnd)
+                                    .padding(end = 12.dp)
+                                    .graphicsLayer {
+                                        transformOrigin = TransformOrigin(0.5f, 0.08f)
+                                        rotationZ = toneArmAngle
+                                    }
+                            ) {
+                                Canvas(modifier = Modifier.fillMaxSize()) {
+                                    val cx = size.width / 2
+                                    val cy = size.height * 0.08f // Top-center pivot center
+
+                                    // 1. Pivot metallic base rings
+                                    drawCircle(
+                                        color = TatakaeBlack,
+                                        radius = 32f,
+                                        center = Offset(cx, cy)
+                                    )
+                                    drawCircle(
+                                        brush = Brush.radialGradient(
+                                            colors = listOf(TatakaeCard, TatakaeSurface)
+                                        ),
+                                        radius = 20f,
+                                        center = Offset(cx, cy)
+                                    )
+                                    drawCircle(
+                                        color = BorderActive,
+                                        radius = 8f,
+                                        center = Offset(cx, cy)
+                                    )
+
+                                    // 2. Counterweight cylinder (extends above pivot)
+                                    val cwTop = cy - 30f
+                                    val cwBottom = cy - 8f
+                                    drawLine(
+                                        color = TatakaeBlack,
+                                        start = Offset(cx, cwTop),
+                                        end = Offset(cx, cwBottom),
+                                        strokeWidth = 24f,
+                                        cap = StrokeCap.Round
+                                    )
+
+                                    // 3. Slender Silver Tone-Arm Shaft
+                                    drawLine(
+                                        brush = Brush.linearGradient(
+                                            colors = listOf(Color(0xFFC0BFC6), Color(0xFF76757D))
+                                        ),
+                                        start = Offset(cx, cy),
+                                        end = Offset(cx, size.height - 42f),
+                                        strokeWidth = 5f,
+                                        cap = StrokeCap.Round
+                                    )
+
+                                    // 4. Headshell/cartridge (angled towards left to face vinyl track)
+                                    val headTopX = cx
+                                    val headTopY = size.height - 42f
+                                    val headBottomX = cx - 12f
+                                    val headBottomY = size.height - 10f
+
+                                    drawLine(
+                                        color = TatakaeBlack,
+                                        start = Offset(headTopX, headTopY),
+                                        end = Offset(headBottomX, headBottomY),
+                                        strokeWidth = 14f,
+                                        cap = StrokeCap.Square
+                                    )
+
+                                    // Glowing crimson LED needle tracking light on the headshell
+                                    drawCircle(
+                                        color = CrimsonSecondary,
+                                        radius = 3f,
+                                        center = Offset(headBottomX + 2f, headBottomY - 4f)
+                                    )
+                                }
                             }
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // 3. Track Title, Artist Name & Glowing Like Action Row
+                // --- 3. Track Info Details Section ---
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = activeSong.title,
-                            fontSize = 22.sp,
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = TextWhite,
                             maxLines = 1
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = activeSong.artist,
-                            fontSize = 15.sp,
-                            color = Color.White.copy(alpha = 0.6f),
+                            fontSize = 14.sp,
+                            color = CrimsonSecondary, // Crimson Red artist label
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1
                         )
                     }
@@ -216,220 +353,118 @@ fun FullPlayerScreen(
                         onClick = {
                             viewModel.toggleFavorite(activeSong)
                             scope.launch {
-                                likeScale.animateTo(1.5f, animationSpec = spring(dampingRatio = 0.4f))
-                                likeScale.animateTo(1f)
+                                favoriteScale.animateTo(1.4f, animationSpec = spring(dampingRatio = 0.4f))
+                                favoriteScale.animateTo(1f)
                             }
                         },
-                        modifier = Modifier.scale(likeScale.value)
+                        modifier = Modifier.scale(favoriteScale.value)
                     ) {
                         Icon(
                             imageVector = if (activeSong.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = "Like",
-                            tint = if (activeSong.isFavorite) AuraPink else Color.White.copy(alpha = 0.6f),
-                            modifier = Modifier.size(32.dp)
+                            contentDescription = "Favorite",
+                            tint = if (activeSong.isFavorite) CrimsonSecondary else TextGray,
+                            modifier = Modifier.size(28.dp)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // 4. Custom Pulsing Waveform Visualizer
-                Box(
+                // --- 4. Premium Unified Control Deck Card ---
+                DarkCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(60.dp)
+                        .wrapContentHeight(),
+                    borderRadius = 22.dp,
+                    glowColor = Color.Black.copy(alpha = 0.4f)
                 ) {
-                    AudioVisualizer(isPlaying = isPlaying)
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // 5. Seekable Progress Bar Slider with neon custom thumb
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Slider(
-                        value = progressPercent,
-                        onValueChange = {
-                            viewModel.seekTo((it * duration).toLong())
-                        },
-                        colors = SliderDefaults.colors(
-                            activeTrackColor = AuraBlue,
-                            inactiveTrackColor = Color.White.copy(alpha = 0.1f),
-                            thumbColor = AuraPink
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        val currMin = progress / 1000 / 60
-                        val currSec = (progress / 1000) % 60
-                        val durMin = duration / 1000 / 60
-                        val durSec = (duration / 1000) % 60
-
-                        Text(
-                            text = String.format("%02d:%02d", currMin, currSec),
-                            fontSize = 11.sp,
-                            color = Color.White.copy(alpha = 0.5f)
+                        // Waveform Timeline Seekable Progress Section
+                        WaveformProgressBar(
+                            progress = progress,
+                            duration = duration,
+                            songId = activeSong.id,
+                            onSeek = { position ->
+                                viewModel.seekTo(position)
+                            }
                         )
-                        Text(
-                            text = String.format("%02d:%02d", durMin, durSec),
-                            fontSize = 11.sp,
-                            color = Color.White.copy(alpha = 0.5f)
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // Braun Premium Hardware Control Deck
+                        PlaybackControlDeck(
+                            volume = volume,
+                            onVolumeChanged = { newVolume ->
+                                viewModel.setVolume(newVolume)
+                            },
+                            isPlaying = isPlaying,
+                            onPlayPause = {
+                                viewModel.playPause()
+                            },
+                            onNext = {
+                                viewModel.next()
+                            },
+                            onPrevious = {
+                                viewModel.previous()
+                            },
+                            shuffle = shuffle,
+                            onShuffleToggle = {
+                                viewModel.toggleShuffle()
+                            },
+                            repeat = repeat,
+                            onRepeatToggle = {
+                                viewModel.toggleRepeat()
+                            }
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // 6. Cybernetic Floating Glass controllers card
-                GlassCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(100.dp),
-                    borderRadius = 24.dp
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalArrangement = Arrangement.SpaceAround,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Shuffle toggle
-                        IconButton(onClick = { viewModel.toggleShuffle() }) {
-                            Icon(
-                                imageVector = Icons.Default.Shuffle,
-                                contentDescription = "Shuffle",
-                                tint = if (shuffle) AuraBlue else Color.White.copy(alpha = 0.4f),
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-
-                        // Skip Prev
-                        IconButton(onClick = { viewModel.previous() }) {
-                            Icon(
-                                imageVector = Icons.Default.SkipPrevious,
-                                contentDescription = "Prev",
-                                tint = Color.White,
-                                modifier = Modifier.size(34.dp)
-                            )
-                        }
-
-                        // Play/Pause Floating Circle Button
-                        Box(
-                            modifier = Modifier
-                                .size(64.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    Brush.sweepGradient(
-                                        colors = listOf(AuraPurple, AuraPink, AuraBlue, AuraPurple)
-                                    )
-                                )
-                                .clickable { viewModel.playPause() },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(58.dp)
-                                    .clip(CircleShape)
-                                    .background(DarkBg),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                                    contentDescription = "Play",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(34.dp)
-                                )
-                            }
-                        }
-
-                        // Skip Next
-                        IconButton(onClick = { viewModel.next() }) {
-                            Icon(
-                                imageVector = Icons.Default.SkipNext,
-                                contentDescription = "Next",
-                                tint = Color.White,
-                                modifier = Modifier.size(34.dp)
-                            )
-                        }
-
-                        // Repeat toggle
-                        IconButton(onClick = { viewModel.toggleRepeat() }) {
-                            val repIcon = when (repeat) {
-                                Player.REPEAT_MODE_ALL -> Icons.Default.Repeat
-                                Player.REPEAT_MODE_ONE -> Icons.Default.RepeatOne
-                                else -> Icons.Default.Repeat
-                            }
-                            Icon(
-                                imageVector = repIcon,
-                                contentDescription = "Repeat",
-                                tint = if (repeat != Player.REPEAT_MODE_OFF) AuraPink else Color.White.copy(alpha = 0.4f),
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // 7. Lyrics & Queue shortcuts bottom drawer buttons
+                // --- 5. Bottom Section: Lyrics Toggle & Compact Padding ---
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 24.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                        .padding(top = 8.dp, bottom = 20.dp),
+                    horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(10.dp))
                             .clickable { onLyricsToggle() }
-                            .padding(8.dp),
+                            .padding(horizontal = 14.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = Icons.Default.ChatBubbleOutline,
-                            contentDescription = "Lyrics",
-                            tint = AuraBlue,
-                            modifier = Modifier.size(20.dp)
+                            contentDescription = "Synced Lyrics",
+                            tint = CrimsonSecondary,
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            "Synced Lyrics",
-                            color = AuraBlue,
-                            fontSize = 12.sp,
+                            text = "Synced Lyrics",
+                            color = TextGray,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    // Volume controller slider
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.width(130.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.VolumeDown,
-                            contentDescription = "Volume",
-                            tint = Color.White.copy(alpha = 0.5f),
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Slider(
-                            value = volume,
-                            onValueChange = { viewModel.setVolume(it) },
-                            colors = SliderDefaults.colors(
-                                activeTrackColor = AuraPink,
-                                inactiveTrackColor = Color.White.copy(alpha = 0.1f),
-                                thumbColor = AuraPink
-                            ),
-                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
             } ?: run {
-                // Song is null
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Select a frequency to synthesize", color = Color.White.copy(alpha = 0.4f))
+                // Handle null state
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Select a track to start playback",
+                        color = TextGray,
+                        fontSize = 14.sp
+                    )
                 }
             }
         }

@@ -3,7 +3,6 @@ package com.example.auramusic.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -20,7 +18,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.auramusic.theme.*
 
-// Dynamic glow modifier for glassmorphic cards
+// Dynamic glow modifier for dark industrial cards
 fun Modifier.glow(
     color: Color,
     borderRadius: Dp = 24.dp,
@@ -57,13 +55,13 @@ fun GlassCard(
     glowColor: Color? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val isDark = isSystemInDarkTheme()
-    val bgColor = if (isDark) GlassBgDark else GlassBgLight
-    val borderColor = if (isDark) GlassBorderDark else GlassBorderLight
+    // TATAKAE is a solid dark luxury interface. We use TatakaeCard or TatakaeSurface.
+    val bgColor = TatakaeCard
+    val borderColor = BorderSubtle
 
     val shape = RoundedCornerShape(borderRadius)
 
-    // Base glowing modifier if color is present
+    // Crimson/Red glow for highlighted items, otherwise subtle shadow or no glow
     val glowModifier = if (glowColor != null) {
         modifier.glow(color = glowColor.copy(alpha = 0.15f), borderRadius = borderRadius)
     } else {
@@ -73,27 +71,28 @@ fun GlassCard(
     Box(
         modifier = glowModifier
             .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        bgColor,
-                        bgColor.copy(alpha = 0.4f)
-                    )
-                )
-            )
+            .background(bgColor)
             .border(
-                BorderStroke(
-                    1.dp,
-                    Brush.linearGradient(
-                        colors = listOf(
-                            borderColor,
-                            borderColor.copy(alpha = 0.1f)
-                        )
-                    )
-                ),
+                BorderStroke(1.dp, borderColor),
                 shape
             )
     ) {
         content()
     }
+}
+
+// Convenient alias for DarkCard
+@Composable
+fun DarkCard(
+    modifier: Modifier = Modifier,
+    borderRadius: Dp = 16.dp,
+    glowColor: Color? = null,
+    content: @Composable BoxScope.() -> Unit
+) {
+    GlassCard(
+        modifier = modifier,
+        borderRadius = borderRadius,
+        glowColor = glowColor,
+        content = content
+    )
 }

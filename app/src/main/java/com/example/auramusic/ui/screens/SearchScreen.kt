@@ -23,8 +23,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import coil.compose.AsyncImage
-import com.example.auramusic.data.repository.Song
-import com.example.auramusic.ui.components.GlassCard
+import com.example.auramusic.ui.components.DarkCard
 import com.example.auramusic.ui.viewmodel.MusicViewModel
 import com.example.auramusic.ui.viewmodel.SearchViewModel
 import com.example.auramusic.theme.*
@@ -42,6 +41,7 @@ fun SearchScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
+            .background(TatakaeBlack)
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
         contentPadding = PaddingValues(top = 28.dp, bottom = 40.dp)
@@ -49,21 +49,22 @@ fun SearchScreen(
         // 1. Title
         item {
             Text(
-                text = "Cosmic Search",
+                text = "Search",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = TextWhite,
+                letterSpacing = 0.5.sp
             )
         }
 
-        // 2. Glassmorphic Search Bar Input
+        // 2. Search Bar Input
         item {
-            GlassCard(
+            DarkCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
                 borderRadius = 16.dp,
-                glowColor = AuraBlue.copy(alpha = 0.2f)
+                glowColor = if (query.isNotEmpty()) CrimsonSecondary.copy(alpha = 0.15f) else null
             ) {
                 Row(
                     modifier = Modifier
@@ -74,7 +75,7 @@ fun SearchScreen(
                     Icon(
                         imageVector = Icons.Default.Search,
                         contentDescription = "Search",
-                        tint = AuraBlue,
+                        tint = CrimsonSecondary,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -82,8 +83,8 @@ fun SearchScreen(
                     Box(modifier = Modifier.weight(1f)) {
                         if (query.isEmpty()) {
                             Text(
-                                "Search for tracks, artists, albums...",
-                                color = Color.White.copy(alpha = 0.4f),
+                                text = "Search tracks, artists, albums...",
+                                color = TextGray.copy(alpha = 0.6f),
                                 fontSize = 14.sp
                             )
                         }
@@ -95,8 +96,8 @@ fun SearchScreen(
                                 focusedContainerColor = Color.Transparent,
                                 unfocusedContainerColor = Color.Transparent,
                                 disabledContainerColor = Color.Transparent,
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
+                                focusedTextColor = TextWhite,
+                                unfocusedTextColor = TextWhite,
                                 focusedIndicatorColor = Color.Transparent,
                                 unfocusedIndicatorColor = Color.Transparent
                             ),
@@ -110,7 +111,7 @@ fun SearchScreen(
                             Icon(
                                 imageVector = Icons.Default.Clear,
                                 contentDescription = "Clear",
-                                tint = Color.White.copy(alpha = 0.6f)
+                                tint = TextWhite.copy(alpha = 0.6f)
                             )
                         }
                     }
@@ -129,7 +130,7 @@ fun SearchScreen(
                     ) {
                         Text(
                             text = "Recent Searches",
-                            color = Color.White,
+                            color = TextWhite,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -137,11 +138,12 @@ fun SearchScreen(
                         if (history.isNotEmpty()) {
                             Text(
                                 text = "Clear All",
-                                color = AuraPink,
+                                color = CrimsonSecondary,
                                 fontSize = 11.sp,
                                 modifier = Modifier
                                     .clickable { viewModel.clearSearchHistory() }
-                                    .padding(4.dp)
+                                    .padding(4.dp),
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
@@ -149,7 +151,7 @@ fun SearchScreen(
                     if (history.isEmpty()) {
                         Text(
                             text = "No recent searches.",
-                            color = Color.White.copy(alpha = 0.4f),
+                            color = TextGray,
                             fontSize = 12.sp
                         )
                     } else {
@@ -161,7 +163,7 @@ fun SearchScreen(
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(20.dp))
-                                        .background(GlassBgDark)
+                                        .background(TatakaeSurface)
                                         .clickable {
                                             viewModel.onSearchQueryChanged(tag)
                                             viewModel.addSearchToHistory(tag)
@@ -170,9 +172,9 @@ fun SearchScreen(
                                 ) {
                                     Text(
                                         text = tag,
-                                        color = AuraBlue,
+                                        color = CrimsonSecondary,
                                         fontSize = 11.sp,
-                                        fontWeight = FontWeight.Medium
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
@@ -197,8 +199,8 @@ fun SearchScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            "No cosmic frequencies matched your query.",
-                            color = Color.White.copy(alpha = 0.4f),
+                            text = "No items matched your search.",
+                            color = TextGray,
                             fontSize = 13.sp
                         )
                     }
@@ -209,7 +211,7 @@ fun SearchScreen(
                     item {
                         Text(
                             text = "Songs",
-                            color = Color.White,
+                            color = TextWhite,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(bottom = 6.dp)
@@ -217,7 +219,7 @@ fun SearchScreen(
                     }
 
                     items(songs) { song ->
-                        GlassCard(
+                        DarkCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(64.dp)
@@ -237,6 +239,7 @@ fun SearchScreen(
                                     modifier = Modifier
                                         .size(42.dp)
                                         .clip(RoundedCornerShape(8.dp))
+                                        .background(TatakaeSurface)
                                 ) {
                                     AsyncImage(
                                         model = song.artworkUri,
@@ -248,8 +251,8 @@ fun SearchScreen(
                                 Spacer(modifier = Modifier.width(12.dp))
                                 
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(song.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                    Text(song.artist, color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp, maxLines = 1)
+                                    Text(song.title, color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                    Text(song.artist, color = TextGray, fontSize = 10.sp, maxLines = 1)
                                 }
                             }
                         }
@@ -261,7 +264,7 @@ fun SearchScreen(
                     item {
                         Text(
                             text = "Artists",
-                            color = Color.White,
+                            color = TextWhite,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(vertical = 8.dp)
@@ -269,7 +272,7 @@ fun SearchScreen(
                     }
 
                     items(artists) { artistName ->
-                        GlassCard(
+                        DarkCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(56.dp)
@@ -290,20 +293,20 @@ fun SearchScreen(
                                     modifier = Modifier
                                         .size(34.dp)
                                         .clip(RoundedCornerShape(10.dp))
-                                        .background(AuraPurple),
+                                        .background(CrimsonGlow),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Search,
                                         contentDescription = "Artist",
-                                        tint = Color.White,
+                                        tint = CrimsonSecondary,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Text(
                                     text = artistName,
-                                    color = Color.White,
+                                    color = TextWhite,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -317,7 +320,7 @@ fun SearchScreen(
                     item {
                         Text(
                             text = "Albums",
-                            color = Color.White,
+                            color = TextWhite,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(vertical = 8.dp)
@@ -325,7 +328,7 @@ fun SearchScreen(
                     }
 
                     items(albums) { albumName ->
-                        GlassCard(
+                        DarkCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(56.dp)
@@ -345,20 +348,20 @@ fun SearchScreen(
                                     modifier = Modifier
                                         .size(34.dp)
                                         .clip(RoundedCornerShape(10.dp))
-                                        .background(AuraPink),
+                                        .background(CrimsonGlow),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Search,
                                         contentDescription = "Album",
-                                        tint = Color.White,
+                                        tint = CrimsonSecondary,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Text(
                                     text = albumName,
-                                    color = Color.White,
+                                    color = TextWhite,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )

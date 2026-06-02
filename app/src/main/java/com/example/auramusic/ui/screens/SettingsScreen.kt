@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
-import com.example.auramusic.ui.components.GlassCard
+import com.example.auramusic.ui.components.DarkCard
 import com.example.auramusic.ui.viewmodel.HomeViewModel
 import com.example.auramusic.ui.viewmodel.MusicViewModel
 import com.example.auramusic.theme.*
@@ -43,6 +43,7 @@ fun SettingsScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
+            .background(TatakaeBlack)
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
         contentPadding = PaddingValues(top = 28.dp, bottom = 40.dp)
@@ -50,10 +51,11 @@ fun SettingsScreen(
         // 1. Title
         item {
             Text(
-                text = "Cosmic Settings",
+                text = "Settings",
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = TextWhite,
+                letterSpacing = 0.5.sp
             )
         }
 
@@ -62,15 +64,15 @@ fun SettingsScreen(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = "Sleep Timer",
-                    color = Color.White,
+                    color = TextWhite,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
 
-                GlassCard(
+                DarkCard(
                     modifier = Modifier.fillMaxWidth(),
                     borderRadius = 20.dp,
-                    glowColor = AuraBlue.copy(alpha = 0.2f)
+                    glowColor = CrimsonSecondary.copy(alpha = 0.12f)
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
@@ -83,17 +85,17 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .size(38.dp)
                                     .clip(CircleShape)
-                                    .background(AuraBlue.copy(alpha = 0.2f)),
+                                    .background(CrimsonGlow),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(Icons.Default.AvTimer, contentDescription = "Timer", tint = AuraBlue)
+                                Icon(Icons.Default.AvTimer, contentDescription = "Timer", tint = CrimsonSecondary)
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             
                             Column {
                                 Text(
-                                    text = if (sleepSeconds > 0) "Timer Running" else "Inactive",
-                                    color = Color.White,
+                                    text = if (sleepSeconds > 0) "Timer Active" else "Inactive",
+                                    color = TextWhite,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -101,11 +103,11 @@ fun SettingsScreen(
                                     text = if (sleepSeconds > 0) {
                                         val minutes = sleepSeconds / 60
                                         val seconds = sleepSeconds % 60
-                                        "ExoPlayer will pause in ${minutes}m ${seconds}s"
+                                        "Playback will pause in ${minutes}m ${seconds}s"
                                     } else {
                                         "Configure timer to turn off music automatically"
                                     },
-                                    color = Color.White.copy(alpha = 0.5f),
+                                    color = TextGray,
                                     fontSize = 10.sp
                                 )
                             }
@@ -117,14 +119,11 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             listOf(0 to "Off", 5 to "5m", 15 to "15m", 30 to "30m", 60 to "60m").forEach { (minutes, label) ->
+                                val isActivePreset = (sleepSeconds > 0 && minutes == sleepSeconds / 60) || (sleepSeconds == 0 && minutes == 0)
                                 Button(
                                     onClick = { viewModel.setSleepTimer(minutes) },
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if ((sleepSeconds > 0 && minutes == sleepSeconds / 60) || (sleepSeconds == 0 && minutes == 0)) {
-                                            AuraBlue
-                                        } else {
-                                            GlassBgDark
-                                        }
+                                        containerColor = if (isActivePreset) CrimsonSecondary else TatakaeSurface
                                     ),
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(10.dp),
@@ -132,11 +131,7 @@ fun SettingsScreen(
                                 ) {
                                     Text(
                                         text = label,
-                                        color = if ((sleepSeconds > 0 && minutes == sleepSeconds / 60) || (sleepSeconds == 0 && minutes == 0)) {
-                                            Color.Black
-                                        } else {
-                                            Color.White
-                                        },
+                                        color = TextWhite,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -148,17 +143,17 @@ fun SettingsScreen(
             }
         }
 
-        // 3. Theme Info Settings Card (Dynamic HSL gradients)
+        // 3. Theme Info Settings Card
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Aura Themes",
-                    color = Color.White,
+                    text = "TATAKAE Aesthetics",
+                    color = TextWhite,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
 
-                GlassCard(
+                DarkCard(
                     modifier = Modifier.fillMaxWidth(),
                     borderRadius = 20.dp
                 ) {
@@ -172,15 +167,15 @@ fun SettingsScreen(
                             modifier = Modifier
                                 .size(38.dp)
                                 .clip(CircleShape)
-                                .background(AuraPurple.copy(alpha = 0.2f)),
+                                .background(CrimsonGlow),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.Palette, contentDescription = "Palette", tint = AuraPurple)
+                            Icon(Icons.Default.Palette, contentDescription = "Palette", tint = CrimsonSecondary)
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
-                            Text("Default Cosmic Dark Theme", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text("Glassmorphism, cyber neon accents (Purple/Pink/Cyan)", color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp)
+                            Text("TATAKAE Premium Dark Theme", color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("Sleek industrial layout with Mikasa-scarf crimson accents.", color = TextGray, fontSize = 10.sp)
                         }
                     }
                 }
@@ -191,16 +186,16 @@ fun SettingsScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Most Played Resonance Chart",
-                    color = Color.White,
+                    text = "Resonant Statistics",
+                    color = TextWhite,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
 
-                GlassCard(
+                DarkCard(
                     modifier = Modifier.fillMaxWidth(),
                     borderRadius = 22.dp,
-                    glowColor = AuraPink.copy(alpha = 0.2f)
+                    glowColor = CrimsonSecondary.copy(alpha = 0.12f)
                 ) {
                     Column(
                         modifier = Modifier
@@ -209,15 +204,15 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.ShowChart, contentDescription = "Stats", tint = AuraPink)
+                            Icon(Icons.Default.ShowChart, contentDescription = "Stats", tint = CrimsonSecondary)
                             Spacer(modifier = Modifier.width(12.dp))
-                            Text("Track Play Statistics", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("Track Play Statistics", color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
 
                         if (mostPlayed.isEmpty()) {
                             Text(
-                                "No statistics collected yet. Play music to generate graphs!",
-                                color = Color.White.copy(alpha = 0.4f),
+                                text = "No statistics collected yet. Start playing tracks!",
+                                color = TextGray,
                                 fontSize = 11.sp
                             )
                         } else {
@@ -231,8 +226,8 @@ fun SettingsScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
-                                            Text(song.title, color = Color.White, fontSize = 11.sp, maxLines = 1, modifier = Modifier.weight(1f))
-                                            Text("${song.playCount} plays", color = AuraBlue, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            Text(song.title, color = TextWhite, fontSize = 11.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                                            Text("${song.playCount} plays", color = CrimsonSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                         }
 
                                         // Horizontal bar graph
@@ -241,13 +236,13 @@ fun SettingsScreen(
                                                 .fillMaxWidth()
                                                 .height(6.dp)
                                                 .clip(RoundedCornerShape(3.dp))
-                                                .background(Color.White.copy(alpha = 0.05f))
+                                                .background(TatakaeSurface)
                                         ) {
                                             Box(
                                                 modifier = Modifier
                                                     .fillMaxWidth(ratio.coerceIn(0.05f, 1.0f))
                                                     .fillMaxHeight()
-                                                    .background(AuraPink)
+                                                    .background(CrimsonSecondary)
                                             )
                                         }
                                     }
@@ -270,12 +265,12 @@ fun SettingsScreen(
                 Icon(
                     imageVector = Icons.Default.Info,
                     contentDescription = "Version",
-                    tint = Color.DarkGray,
+                    tint = TextDim,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.height(6.dp))
-                Text("AURA MUSIC - v1.0.0-PRO", color = Color.DarkGray, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                Text("Crafted for Premium Cyber Audiophiles", color = Color.DarkGray, fontSize = 9.sp)
+                Text("TATAKAE - v1.0.0", color = TextDim, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("Keep Moving Forward", color = TextDim, fontSize = 9.sp)
             }
         }
     }

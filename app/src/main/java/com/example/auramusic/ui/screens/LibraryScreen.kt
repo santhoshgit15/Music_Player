@@ -33,7 +33,7 @@ import androidx.navigation3.runtime.NavKey
 import coil.compose.AsyncImage
 import com.example.auramusic.data.db.PlaylistEntity
 import com.example.auramusic.data.repository.Song
-import com.example.auramusic.ui.components.GlassCard
+import com.example.auramusic.ui.components.DarkCard
 import com.example.auramusic.ui.viewmodel.Album
 import com.example.auramusic.ui.viewmodel.Artist
 import com.example.auramusic.ui.viewmodel.LibraryViewModel
@@ -85,6 +85,7 @@ fun LibraryScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .background(TatakaeBlack)
             .padding(horizontal = 20.dp)
     ) {
         // Animation container to swap between Detail view and the main SubTabs list
@@ -134,10 +135,11 @@ fun LibraryScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Aura Library",
+                                text = "Library Catalog",
                                 fontSize = 24.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = TextWhite,
+                                letterSpacing = 0.5.sp
                             )
 
                             val isScanning by viewModel.isScanning.collectAsStateWithLifecycle()
@@ -145,7 +147,7 @@ fun LibraryScreen(
                             Button(
                                 onClick = { viewModel.scanLocalMusic() },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isScanning) Color.DarkGray else AuraPurple
+                                    containerColor = if (isScanning) TatakaeSurface else CrimsonPrimary
                                 ),
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
@@ -153,20 +155,20 @@ fun LibraryScreen(
                                 Icon(
                                     imageVector = if (isScanning) Icons.Default.HourglassEmpty else Icons.Default.Refresh,
                                     contentDescription = "Scan",
-                                    tint = Color.White,
+                                    tint = TextWhite,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = if (isScanning) "Scanning..." else "Scan Storage",
-                                    color = Color.White,
+                                    color = TextWhite,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                         }
 
-                        // 2. Sub-Tabs Selector
+                        // 2. Sub-Tabs Selector (Spotify styled)
                         LibraryTabRow(
                             activeSubTab = activeSubTab,
                             onTabSelected = { activeSubTab = it }
@@ -208,10 +210,10 @@ fun LibraryTabRow(
                 modifier = Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(if (isActive) AuraPurple.copy(alpha = 0.2f) else Color.Transparent)
+                    .background(if (isActive) CrimsonGlow else Color.Transparent)
                     .border(
                         1.dp,
-                        if (isActive) AuraPurple else Color.White.copy(alpha = 0.1f),
+                        if (isActive) CrimsonSecondary else BorderSubtle,
                         RoundedCornerShape(14.dp)
                     )
                     .clickable { onTabSelected(tab) }
@@ -220,7 +222,7 @@ fun LibraryTabRow(
             ) {
                 Text(
                     text = tab.title,
-                    color = if (isActive) AuraBlue else Color.White.copy(alpha = 0.5f),
+                    color = if (isActive) CrimsonSecondary else TextGray,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -239,19 +241,20 @@ fun TracksTab(
     if (songs.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Default.LibraryMusic, contentDescription = "Empty", tint = Color.DarkGray, modifier = Modifier.size(52.dp))
+                Icon(Icons.Default.LibraryMusic, contentDescription = "Empty", tint = TextGray, modifier = Modifier.size(52.dp))
                 Spacer(modifier = Modifier.height(12.dp))
-                Text("No audio files indexed.", color = Color.White.copy(alpha = 0.4f), fontSize = 13.sp)
-                Text("Click 'Scan Storage' to load tracks", color = Color.White.copy(alpha = 0.3f), fontSize = 11.sp)
+                Text("No audio files indexed.", color = TextGray, fontSize = 13.sp)
+                Text("Click 'Scan Storage' to load tracks", color = TextDim, fontSize = 11.sp)
             }
         }
     } else {
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 16.dp)
         ) {
             items(songs) { song ->
-                GlassCard(
+                DarkCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(64.dp)
@@ -268,7 +271,7 @@ fun TracksTab(
                             modifier = Modifier
                                 .size(42.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFF161322))
+                                .background(TatakaeSurface)
                         ) {
                             AsyncImage(
                                 model = song.artworkUri,
@@ -280,15 +283,15 @@ fun TracksTab(
                         Spacer(modifier = Modifier.width(12.dp))
 
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(song.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                            Text(song.artist, color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp, maxLines = 1)
+                            Text(song.title, color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(song.artist, color = TextGray, fontSize = 10.sp, maxLines = 1)
                         }
 
                         IconButton(onClick = { musicViewModel.toggleFavorite(song) }) {
                             Icon(
                                 imageVector = if (song.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                                 contentDescription = "Fav",
-                                tint = if (song.isFavorite) AuraPink else Color.White.copy(alpha = 0.4f)
+                                tint = if (song.isFavorite) CrimsonSecondary else TextGray
                             )
                         }
                     }
@@ -307,17 +310,18 @@ fun AlbumsTab(
 
     if (albums.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("No albums found.", color = Color.White.copy(alpha = 0.4f), fontSize = 13.sp)
+            Text("No albums found.", color = TextGray, fontSize = 13.sp)
         }
     } else {
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 16.dp)
         ) {
             items(albums) { album ->
-                GlassCard(
+                DarkCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(180.dp)
@@ -329,7 +333,7 @@ fun AlbumsTab(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxWidth()
-                                .background(Color(0xFF1E1A2C))
+                                .background(TatakaeSurface)
                         ) {
                             AsyncImage(
                                 model = album.artworkUri,
@@ -339,8 +343,8 @@ fun AlbumsTab(
                         }
 
                         Column(modifier = Modifier.padding(10.dp)) {
-                            Text(album.name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                            Text(album.artist, color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp, maxLines = 1)
+                            Text(album.name, color = TextWhite, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(album.artist, color = TextGray, fontSize = 10.sp, maxLines = 1)
                         }
                     }
                 }
@@ -358,17 +362,18 @@ fun ArtistsTab(
 
     if (artists.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("No artists found.", color = Color.White.copy(alpha = 0.4f), fontSize = 13.sp)
+            Text("No artists found.", color = TextGray, fontSize = 13.sp)
         }
     } else {
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 16.dp)
         ) {
             items(artists) { artist ->
-                GlassCard(
+                DarkCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(160.dp)
@@ -386,7 +391,7 @@ fun ArtistsTab(
                             modifier = Modifier
                                 .size(74.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF1E1A2C))
+                                .background(TatakaeSurface)
                         ) {
                             AsyncImage(
                                 model = artist.artworkUri,
@@ -395,8 +400,8 @@ fun ArtistsTab(
                             )
                         }
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text(artist.name, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                        Text("${artist.songs.size} tracks", color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp)
+                        Text(artist.name, color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text("${artist.songs.size} tracks", color = TextGray, fontSize = 10.sp)
                     }
                 }
             }
@@ -413,15 +418,18 @@ fun PlaylistsTab(
     var showDialog by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
 
-    Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
         // Create Playlist Card Action
-        GlassCard(
+        DarkCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(60.dp)
                 .clickable { showDialog = true },
             borderRadius = 14.dp,
-            glowColor = AuraBlue.copy(alpha = 0.2f)
+            glowColor = CrimsonSecondary.copy(alpha = 0.15f)
         ) {
             Row(
                 modifier = Modifier
@@ -433,27 +441,28 @@ fun PlaylistsTab(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(CircleShape)
-                        .background(AuraBlue),
+                        .background(CrimsonSecondary),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add", tint = Color.Black, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Add, contentDescription = "Add", tint = TextWhite, modifier = Modifier.size(20.dp))
                 }
                 Spacer(modifier = Modifier.width(16.dp))
-                Text("Create Cosmic Playlist", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text("Create Playlist", color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
         }
 
         if (playlists.isEmpty()) {
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text("No custom playlists yet. Create one!", color = Color.White.copy(alpha = 0.4f), fontSize = 13.sp)
+                Text("No playlists yet. Create one!", color = TextGray, fontSize = 13.sp)
             }
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.weight(1f).fillMaxWidth()
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(bottom = 16.dp)
             ) {
                 items(playlists) { plist ->
-                    GlassCard(
+                    DarkCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(64.dp)
@@ -470,19 +479,19 @@ fun PlaylistsTab(
                                 modifier = Modifier
                                     .size(42.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(AuraPurple),
+                                    .background(CrimsonPrimary),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(Icons.Default.PlaylistPlay, contentDescription = "Playlist", tint = Color.White)
+                                Icon(Icons.Default.PlaylistPlay, contentDescription = "Playlist", tint = TextWhite)
                             }
                             Spacer(modifier = Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(plist.name, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                Text("Aura Playlist", color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp)
+                                Text(plist.name, color = TextWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text("User Playlist", color = TextGray, fontSize = 10.sp)
                             }
 
                             IconButton(onClick = { viewModel.deletePlaylist(plist.id) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.White.copy(alpha = 0.4f))
+                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = TextGray)
                             }
                         }
                     }
@@ -494,18 +503,18 @@ fun PlaylistsTab(
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            title = { Text("Cosmic Playlist Name", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+            title = { Text("Create Playlist", color = TextWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
             text = {
                 OutlinedTextField(
                     value = newName,
                     onValueChange = { newName = it },
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = AuraPurple,
-                        unfocusedBorderColor = Color.DarkGray
+                        focusedTextColor = TextWhite,
+                        unfocusedTextColor = TextWhite,
+                        focusedBorderColor = CrimsonSecondary,
+                        unfocusedBorderColor = BorderSubtle
                     ),
-                    placeholder = { Text("Synthetix Mix", color = Color.Gray) }
+                    placeholder = { Text("Playlist Name", color = TextDim) }
                 )
             },
             confirmButton = {
@@ -516,15 +525,15 @@ fun PlaylistsTab(
                         showDialog = false
                     }
                 }) {
-                    Text("Initialize", color = AuraBlue)
+                    Text("Create", color = CrimsonSecondary)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
-                    Text("Abrupt", color = Color.Gray)
+                    Text("Cancel", color = TextGray)
                 }
             },
-            containerColor = DarkSurface,
+            containerColor = TatakaeSurface,
             shape = RoundedCornerShape(24.dp)
         )
     }
@@ -548,18 +557,18 @@ fun ArtistDetailView(
             modifier = Modifier.fillMaxWidth()
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextWhite)
             }
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Artist Info", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("Artist Catalog", color = TextWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
 
-        GlassCard(
+        DarkCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(130.dp),
             borderRadius = 22.dp,
-            glowColor = AuraBlue.copy(alpha = 0.3f)
+            glowColor = CrimsonSecondary.copy(alpha = 0.15f)
         ) {
             Row(
                 modifier = Modifier
@@ -580,20 +589,21 @@ fun ArtistDetailView(
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
-                    Text(artist.name, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    Text("${artist.songs.size} cosmic songs on device", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                    Text(artist.name, color = TextWhite, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("${artist.songs.size} tracks on device", color = TextGray, fontSize = 12.sp)
                 }
             }
         }
 
-        Text("Tracks", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text("Tracks", color = TextWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold)
 
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.weight(1f).fillMaxWidth()
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(bottom = 16.dp)
         ) {
             items(artist.songs) { song ->
-                GlassCard(
+                DarkCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(60.dp)
@@ -608,13 +618,14 @@ fun ArtistDetailView(
                     ) {
                         Text(
                             text = "#${artist.songs.indexOf(song) + 1}",
-                            color = AuraPink,
+                            color = CrimsonSecondary,
                             fontSize = 12.sp,
-                            modifier = Modifier.width(28.dp)
+                            modifier = Modifier.width(28.dp),
+                            fontWeight = FontWeight.Bold
                         )
                         Column {
-                            Text(song.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                            Text(song.album, color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp, maxLines = 1)
+                            Text(song.title, color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(song.album, color = TextGray, fontSize = 10.sp, maxLines = 1)
                         }
                     }
                 }
@@ -639,18 +650,18 @@ fun AlbumDetailView(
             modifier = Modifier.fillMaxWidth()
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextWhite)
             }
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Album Details", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("Album Details", color = TextWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
 
-        GlassCard(
+        DarkCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(130.dp),
             borderRadius = 22.dp,
-            glowColor = AuraPink.copy(alpha = 0.3f)
+            glowColor = CrimsonSecondary.copy(alpha = 0.15f)
         ) {
             Row(
                 modifier = Modifier
@@ -671,21 +682,22 @@ fun AlbumDetailView(
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
-                    Text(album.name, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    Text(album.artist, color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp, maxLines = 1)
-                    Text("${album.songs.size} pieces", color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp)
+                    Text(album.name, color = TextWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(album.artist, color = CrimsonSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text("${album.songs.size} tracks", color = TextGray, fontSize = 11.sp)
                 }
             }
         }
 
-        Text("Album Content", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text("Album Content", color = TextWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold)
 
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.weight(1f).fillMaxWidth()
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(bottom = 16.dp)
         ) {
             items(album.songs) { song ->
-                GlassCard(
+                DarkCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(60.dp)
@@ -700,11 +712,12 @@ fun AlbumDetailView(
                     ) {
                         Text(
                             text = "#${album.songs.indexOf(song) + 1}",
-                            color = AuraBlue,
+                            color = CrimsonSecondary,
                             fontSize = 12.sp,
-                            modifier = Modifier.width(28.dp)
+                            modifier = Modifier.width(28.dp),
+                            fontWeight = FontWeight.Bold
                         )
-                        Text(song.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text(song.title, color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     }
                 }
             }
@@ -731,18 +744,18 @@ fun PlaylistDetailView(
             modifier = Modifier.fillMaxWidth()
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextWhite)
             }
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Playlist details", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("Playlist details", color = TextWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
 
-        GlassCard(
+        DarkCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(100.dp),
             borderRadius = 20.dp,
-            glowColor = AuraPurple.copy(alpha = 0.3f)
+            glowColor = CrimsonSecondary.copy(alpha = 0.15f)
         ) {
             Row(
                 modifier = Modifier
@@ -754,36 +767,37 @@ fun PlaylistDetailView(
                     modifier = Modifier
                         .size(68.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(AuraPurple),
+                        .background(CrimsonPrimary),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.PlaylistPlay, contentDescription = "Playlist", tint = Color.White, modifier = Modifier.size(32.dp))
+                    Icon(Icons.Default.PlaylistPlay, contentDescription = "Playlist", tint = TextWhite, modifier = Modifier.size(32.dp))
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
-                    Text(playlist.name, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text("${songs.size} cosmic pieces nested", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                    Text(playlist.name, color = TextWhite, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("${songs.size} tracks nested", color = TextGray, fontSize = 12.sp)
                 }
             }
         }
 
-        Text("Nested Frequencies", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text("Playlist Tracks", color = TextWhite, fontSize = 16.sp, fontWeight = FontWeight.Bold)
 
         if (songs.isEmpty()) {
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text(
                     "This playlist is empty.\nAdd tracks via track options!",
-                    color = Color.White.copy(alpha = 0.4f),
+                    color = TextGray,
                     fontSize = 13.sp
                 )
             }
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.weight(1f).fillMaxWidth()
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(bottom = 16.dp)
             ) {
                 items(songs) { song ->
-                    GlassCard(
+                    DarkCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(60.dp)
@@ -797,12 +811,12 @@ fun PlaylistDetailView(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(song.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                Text(song.artist, color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp, maxLines = 1)
+                                Text(song.title, color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text(song.artist, color = TextGray, fontSize = 10.sp, maxLines = 1)
                             }
                             
                             IconButton(onClick = { viewModel.removeSongFromPlaylist(song.id, playlist.id) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.White.copy(alpha = 0.4f))
+                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = TextGray)
                             }
                         }
                     }
