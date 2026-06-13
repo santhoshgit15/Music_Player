@@ -2,27 +2,22 @@ package com.example.auramusic.ui.screens
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
+import androidx.compose.ui.draw.alpha
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,8 +26,6 @@ import androidx.navigation3.runtime.NavKey
 import coil.compose.AsyncImage
 import com.example.auramusic.*
 import com.example.auramusic.data.repository.Song
-import com.example.auramusic.ui.components.AudioVisualizer
-import com.example.auramusic.ui.components.GlassCard
 import com.example.auramusic.ui.viewmodel.HomeViewModel
 import com.example.auramusic.ui.viewmodel.LibraryViewModel
 import com.example.auramusic.ui.viewmodel.MusicViewModel
@@ -40,156 +33,89 @@ import com.example.auramusic.ui.viewmodel.SearchViewModel
 import com.example.auramusic.theme.*
 import kotlinx.coroutines.*
 
+// ─────────────────────────────────────────────────────────────────
+// SPLASH SCREEN
+// Simple, calm. WAVE wordmark scales in on warm background. No effects.
+// ─────────────────────────────────────────────────────────────────
 @Composable
 fun SplashScreen(
     onSplashFinished: () -> Unit
 ) {
-    val scale = remember { Animatable(0.6f) }
+    val scale = remember { Animatable(0.75f) }
     val alpha = remember { Animatable(0f) }
-
-    // Waveform pulse animation behind the logo
-    val pulseTransition = rememberInfiniteTransition(label = "pulse_transition")
-    val pulseScale by pulseTransition.animateFloat(
-        initialValue = 1.0f,
-        targetValue = 1.5f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = EaseInOutSine),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulse_scale"
-    )
-    val pulseAlpha by pulseTransition.animateFloat(
-        initialValue = 0.6f,
-        targetValue = 0.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = EaseInOutSine),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulse_alpha"
-    )
 
     LaunchedEffect(Unit) {
         launch {
             scale.animateTo(
                 targetValue = 1.0f,
-                animationSpec = spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow)
+                animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessLow)
             )
         }
         launch {
             alpha.animateTo(
                 targetValue = 1.0f,
-                animationSpec = tween(durationMillis = 350)
+                animationSpec = tween(durationMillis = 400, easing = EaseOut)
             )
         }
-        // 700ms splash duration as requested
-        delay(700)
-        alpha.animateTo(0f, animationSpec = tween(durationMillis = 250))
+        delay(900)
+        alpha.animateTo(0f, animationSpec = tween(durationMillis = 300, easing = EaseIn))
         onSplashFinished()
     }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(TatakaeBlack),
+            .background(WaveBackground),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.scale(scale.value)
+            modifier = Modifier
+                .scale(scale.value)
+                .alpha(alpha.value)
         ) {
-            // Pulse waveform ring in background
+            // Minimal dot logo
             Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.size(160.dp)
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(WaveTextPrimary),
+                contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
-                        .size(130.dp)
-                        .scale(pulseScale)
-                        .clip(CircleShape)
-                        .background(CrimsonGlow.copy(alpha = pulseAlpha))
+                        .size(20.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(WaveBackground)
                 )
-
-                // Central Logo Circle
-                Box(
-                    modifier = Modifier
-                        .size(110.dp)
-                        .clip(CircleShape)
-                        .background(TatakaeSurface),
-                    contentAlignment = Alignment.Center
-                ) {
-                    // Custom Canvas: Crossed swords & Mikasa's Crimson Scarf
-                    Canvas(modifier = Modifier.size(80.dp)) {
-                        val w = size.width
-                        val h = size.height
-
-                        // Crossed Swords (Scout regiment ultra-hard steel blades)
-                        // Left-to-right sword
-                        drawLine(
-                            color = Color(0xFFCCCCCC),
-                            start = Offset(w * 0.2f, h * 0.8f),
-                            end = Offset(w * 0.8f, h * 0.2f),
-                            strokeWidth = 5f
-                        )
-                        // Right-to-left sword
-                        drawLine(
-                            color = Color(0xFFCCCCCC),
-                            start = Offset(w * 0.8f, h * 0.8f),
-                            end = Offset(w * 0.2f, h * 0.2f),
-                            strokeWidth = 5f
-                        )
-                        // Crossguards
-                        drawCircle(color = CrimsonPrimary, radius = 5f, center = Offset(w * 0.36f, h * 0.64f))
-                        drawCircle(color = CrimsonPrimary, radius = 5f, center = Offset(w * 0.64f, h * 0.64f))
-
-                        // Iconic crimson scarf draped across the swords
-                        val scarfPath = Path().apply {
-                            moveTo(w * 0.35f, h * 0.45f)
-                            quadraticBezierTo(
-                                w * 0.5f, h * 0.6f,
-                                w * 0.65f, h * 0.45f
-                            )
-                            quadraticBezierTo(
-                                w * 0.75f, h * 0.6f,
-                                w * 0.62f, h * 0.8f
-                            )
-                            quadraticBezierTo(
-                                w * 0.5f, h * 0.7f,
-                                w * 0.38f, h * 0.8f
-                            )
-                            close()
-                        }
-                        drawPath(path = scarfPath, color = CrimsonSecondary)
-                    }
-                }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             Text(
-                text = "TATAKAE",
-                fontSize = 36.sp,
-                fontWeight = FontWeight.Bold,
+                text = "WAVE",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.SemiBold,
                 letterSpacing = 8.sp,
-                color = TextWhite,
-                fontFamily = TatakaeTypography.labelLarge.fontFamily
+                color = WaveTextPrimary
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "Keep Moving Forward",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Light,
-                color = CrimsonSecondary.copy(alpha = alpha.value),
-                letterSpacing = 3.sp,
-                fontFamily = TatakaeTypography.labelMedium.fontFamily
+                text = "Minimal. Focused. Beautiful.",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                color = WaveTextSecondary,
+                letterSpacing = 1.sp
             )
         }
     }
 }
 
+// ─────────────────────────────────────────────────────────────────
+// SHELL TABS
+// ─────────────────────────────────────────────────────────────────
 enum class ShellTab(val title: String, val activeIcon: ImageVector, val inactiveIcon: ImageVector) {
     HOME("Home", Icons.Default.Home, Icons.Outlined.Home),
     LIBRARY("Library", Icons.Default.LibraryMusic, Icons.Outlined.LibraryMusic),
@@ -198,6 +124,9 @@ enum class ShellTab(val title: String, val activeIcon: ImageVector, val inactive
     SETTINGS("Settings", Icons.Default.Settings, Icons.Outlined.Settings)
 }
 
+// ─────────────────────────────────────────────────────────────────
+// SHELL SCREEN
+// ─────────────────────────────────────────────────────────────────
 @Composable
 fun ShellScreen(
     onNavigate: (NavKey) -> Unit,
@@ -208,286 +137,305 @@ fun ShellScreen(
 ) {
     var activeTab by remember { mutableStateOf(ShellTab.HOME) }
     var isPlayerExpanded by remember { mutableStateOf(false) }
-    var isLyricsVisible by remember { mutableStateOf(false) }
 
     val currentSong by musicViewModel.currentSong.collectAsStateWithLifecycle()
-    val isPlaying by musicViewModel.isPlaying.collectAsStateWithLifecycle()
+    val isPlaying   by musicViewModel.isPlaying.collectAsStateWithLifecycle()
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(TatakaeBlack)
+            .background(WaveBackground)
     ) {
-        // Core Tab Contents
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
+        // ── Main content column ───────────────────────────────────
+        Column(modifier = Modifier.fillMaxSize()) {
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
             ) {
-                when (activeTab) {
-                    ShellTab.HOME -> HomeScreen(
-                        viewModel = homeViewModel,
-                        musicViewModel = musicViewModel,
-                        onNavigate = onNavigate
-                    )
-                    ShellTab.LIBRARY -> LibraryScreen(
-                        viewModel = libraryViewModel,
-                        musicViewModel = musicViewModel,
-                        onNavigate = onNavigate
-                    )
-                    ShellTab.SEARCH -> SearchScreen(
-                        viewModel = searchViewModel,
-                        musicViewModel = musicViewModel,
-                        onNavigate = onNavigate
-                    )
-                    ShellTab.FAVORITES -> FavoritesScreen(
-                        viewModel = homeViewModel,
-                        musicViewModel = musicViewModel,
-                        onNavigate = onNavigate
-                    )
-                    ShellTab.SETTINGS -> SettingsScreen(
-                        viewModel = musicViewModel,
-                        homeViewModel = homeViewModel,
-                        onNavigate = onNavigate
-                    )
+                // Animated crossfade between tabs
+                AnimatedContent(
+                    targetState = activeTab,
+                    transitionSpec = {
+                        fadeIn(animationSpec = tween(220, easing = EaseOut)) togetherWith
+                        fadeOut(animationSpec = tween(180, easing = EaseIn))
+                    },
+                    label = "tab_content"
+                ) { tab ->
+                    when (tab) {
+                        ShellTab.HOME     -> HomeScreen(homeViewModel, musicViewModel, onNavigate)
+                        ShellTab.LIBRARY  -> LibraryScreen(libraryViewModel, musicViewModel, onNavigate)
+                        ShellTab.SEARCH   -> SearchScreen(searchViewModel, musicViewModel, onNavigate)
+                        ShellTab.FAVORITES -> FavoritesScreen(homeViewModel, musicViewModel, onNavigate)
+                        ShellTab.SETTINGS -> SettingsScreen(musicViewModel, homeViewModel, onNavigate)
+                    }
                 }
             }
 
-            // Bottom Spacing for Floating mini-player and Bottom navigation bar
-            Spacer(modifier = Modifier.height(if (currentSong != null) 160.dp else 90.dp))
+            // Bottom spacing so content doesn't sit behind mini-player + nav
+            Spacer(modifier = Modifier.height(if (currentSong != null) 152.dp else 72.dp))
         }
 
-        // Global Overlays (Sticky Bottom Mini-Player & Bottom Nav Bar)
-        Box(
+        // ── Sticky bottom overlay: mini-player + nav ──────────────
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .padding(bottom = 16.dp, start = 16.dp, end = 16.dp)
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+            // Mini player (slides in when a song is active)
+            AnimatedVisibility(
+                visible = currentSong != null,
+                enter = slideInVertically(
+                    initialOffsetY = { it },
+                    animationSpec = tween(320, easing = EaseOutCubic)
+                ) + fadeIn(animationSpec = tween(280)),
+                exit = slideOutVertically(
+                    targetOffsetY = { it },
+                    animationSpec = tween(260, easing = EaseInCubic)
+                ) + fadeOut(animationSpec = tween(220))
             ) {
-                // 1. Mini Player Bar Overlay (Visible only when media is playing/loaded)
-                AnimatedVisibility(
-                    visible = currentSong != null,
-                    enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-                    exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
-                ) {
-                    currentSong?.let { song ->
-                        MiniPlayerBar(
-                            song = song,
-                            isPlaying = isPlaying,
-                            musicViewModel = musicViewModel,
-                            onExpandClick = { isPlayerExpanded = true }
-                        )
-                    }
+                currentSong?.let { song ->
+                    WaveMiniPlayer(
+                        song = song,
+                        isPlaying = isPlaying,
+                        musicViewModel = musicViewModel,
+                        onExpandClick = { isPlayerExpanded = true }
+                    )
                 }
-
-                // 2. Premium Solid Dark Bottom Tab Navigation
-                GlassmorphicBottomBar(
-                    activeTab = activeTab,
-                    onTabSelected = { activeTab = it }
-                )
             }
+
+            // Bottom navigation bar
+            WaveBottomBar(activeTab = activeTab, onTabSelected = { activeTab = it })
         }
 
-        // 3. Full Screen Premium Player Overlay Sheet
+        // ── Full-screen player overlay ────────────────────────────
         AnimatedVisibility(
             visible = isPlayerExpanded,
             enter = slideInVertically(
                 initialOffsetY = { it },
-                animationSpec = tween(500, easing = EaseOutCubic)
-            ) + fadeIn(),
+                animationSpec = tween(420, easing = EaseOutCubic)
+            ) + fadeIn(animationSpec = tween(320)),
             exit = slideOutVertically(
                 targetOffsetY = { it },
-                animationSpec = tween(400, easing = EaseInCubic)
-            ) + fadeOut()
+                animationSpec = tween(360, easing = EaseInCubic)
+            ) + fadeOut(animationSpec = tween(260))
         ) {
             FullPlayerScreen(
                 viewModel = musicViewModel,
                 onMinimize = { isPlayerExpanded = false },
-                onLyricsToggle = { isLyricsVisible = true }
-            )
-        }
-
-        // 4. Full Screen Synced Scrolling Lyrics Overlay Sheet
-        AnimatedVisibility(
-            visible = isPlayerExpanded && isLyricsVisible,
-            enter = slideInHorizontally(
-                initialOffsetX = { it },
-                animationSpec = tween(400, easing = EaseOutCubic)
-            ) + fadeIn(),
-            exit = slideOutHorizontally(
-                targetOffsetX = { it },
-                animationSpec = tween(300, easing = EaseInCubic)
-            ) + fadeOut()
-        ) {
-            LyricsScreen(
-                viewModel = musicViewModel,
-                onClose = { isLyricsVisible = false }
+                onLyricsToggle = {}
             )
         }
     }
 }
 
+// ─────────────────────────────────────────────────────────────────
+// MINI PLAYER BAR
+// Minimal white bar, thin crimson progress line, square album art.
+// ─────────────────────────────────────────────────────────────────
+@Composable
+fun WaveMiniPlayer(
+    song: Song,
+    isPlaying: Boolean,
+    musicViewModel: MusicViewModel,
+    onExpandClick: () -> Unit
+) {
+    val progress  by musicViewModel.currentPosition.collectAsStateWithLifecycle()
+    val duration  by musicViewModel.duration.collectAsStateWithLifecycle()
+    val progressPercent = if (duration > 0) progress.toFloat() / duration.toFloat() else 0f
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(WaveSurface)
+            .clickable { onExpandClick() }
+    ) {
+        // Top border
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(WaveBorder)
+        )
+
+        Column {
+            Spacer(modifier = Modifier.height(1.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Album art
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(WaveSecondSurface)
+                ) {
+                    AsyncImage(
+                        model = song.artworkUri,
+                        contentDescription = "Cover",
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = song.title,
+                        color = WaveTextPrimary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = song.artist,
+                        color = WaveTextSecondary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1
+                    )
+                }
+
+                // Previous
+                IconButton(onClick = { musicViewModel.previous() }, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.SkipPrevious,
+                        contentDescription = "Previous",
+                        tint = WaveTextPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
+                // Play / Pause
+                IconButton(onClick = { musicViewModel.playPause() }, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                        contentDescription = "Play/Pause",
+                        tint = WaveTextPrimary,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+
+                // Next
+                IconButton(onClick = { musicViewModel.next() }, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.SkipNext,
+                        contentDescription = "Next",
+                        tint = WaveTextPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+
+            // Progress line at the very bottom of the bar
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .background(WaveDivider)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(progressPercent)
+                        .height(2.dp)
+                        .background(WaveAccent)
+                )
+            }
+        }
+    }
+}
+
+// Keep legacy name so the existing ShellScreen instantiation compiles if referenced elsewhere
 @Composable
 fun MiniPlayerBar(
     song: Song,
     isPlaying: Boolean,
     musicViewModel: MusicViewModel,
     onExpandClick: () -> Unit
+) = WaveMiniPlayer(song, isPlaying, musicViewModel, onExpandClick)
+
+// ─────────────────────────────────────────────────────────────────
+// BOTTOM NAVIGATION BAR
+// Pure white, 1dp top border, icon-only, no glow, no labels.
+// ─────────────────────────────────────────────────────────────────
+@Composable
+fun WaveBottomBar(
+    activeTab: ShellTab,
+    onTabSelected: (ShellTab) -> Unit
 ) {
-    val progress by musicViewModel.currentPosition.collectAsStateWithLifecycle()
-    val duration by musicViewModel.duration.collectAsStateWithLifecycle()
-
-    val progressPercent = if (duration > 0) progress.toFloat() / duration.toFloat() else 0f
-
-    // Visual breathing indicator for background cover
-    val transition = rememberInfiniteTransition(label = "mini_cover_scale")
-    val scale by transition.animateFloat(
-        initialValue = 0.96f,
-        targetValue = 1.04f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = EaseInOutSine),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "mini_scale"
-    )
-
-    GlassCard(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(68.dp)
-            .clickable { onExpandClick() },
-        borderRadius = 20.dp,
-        glowColor = CrimsonSecondary.copy(alpha = 0.2f)
+            .background(WaveSurface)
     ) {
-        // Progress indicator at the bottom representing music playback
+        // Top hairline divider
         Box(
             modifier = Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth(progressPercent)
-                .height(2.5.dp)
-                .background(CrimsonSecondary)
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(WaveBorder)
         )
 
         Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Rotating/breathing album cover
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(TatakaeSurface),
-                contentAlignment = Alignment.Center
-            ) {
-                AsyncImage(
-                    model = song.artworkUri,
-                    contentDescription = "Cover",
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .rotate(if (isPlaying) scale * 10f else 0f)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = song.title,
-                    color = TextWhite,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1
-                )
-                Text(
-                    text = song.artist,
-                    color = TextGray,
-                    fontSize = 11.sp,
-                    maxLines = 1
-                )
-            }
-
-            // Wave visualizer icon pulsing
-            Box(modifier = Modifier.size(36.dp)) {
-                AudioVisualizer(isPlaying = isPlaying)
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            IconButton(onClick = { musicViewModel.playPause() }) {
-                Icon(
-                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = "Play/Pause",
-                    tint = TextWhite,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-
-            IconButton(onClick = { musicViewModel.next() }) {
-                Icon(
-                    imageVector = Icons.Default.SkipNext,
-                    contentDescription = "Skip Next",
-                    tint = TextWhite,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun GlassmorphicBottomBar(
-    activeTab: ShellTab,
-    onTabSelected: (ShellTab) -> Unit
-) {
-    GlassCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(72.dp),
-        borderRadius = 24.dp,
-        glowColor = CrimsonPrimary.copy(alpha = 0.15f)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize(),
+                .fillMaxWidth()
+                .padding(top = 1.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
             ShellTab.entries.forEach { tab ->
                 val isActive = activeTab == tab
-                
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
+
+                val iconScale by animateFloatAsState(
+                    targetValue = if (isActive) 1.1f else 1f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessMedium
+                    ),
+                    label = "nav_icon_scale_${tab.name}"
+                )
+
+                Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable { onTabSelected(tab) }
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                        .padding(vertical = 12.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = if (isActive) tab.activeIcon else tab.inactiveIcon,
-                        contentDescription = tab.title,
-                        tint = if (isActive) CrimsonSecondary else TextGray,
-                        modifier = Modifier.size(26.dp)
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = tab.title,
-                        fontSize = 10.sp,
-                        fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isActive) CrimsonSecondary else TextGray
-                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isActive) tab.activeIcon else tab.inactiveIcon,
+                            contentDescription = tab.title,
+                            tint = if (isActive) WaveTextPrimary else WaveTextDisabled,
+                            modifier = Modifier
+                                .size(22.dp)
+                                .scale(iconScale)
+                        )
+                        // Small active dot indicator under icon
+                        Box(
+                            modifier = Modifier
+                                .size(3.dp)
+                                .clip(androidx.compose.foundation.shape.CircleShape)
+                                .background(if (isActive) WaveAccent else Color.Transparent)
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+// Legacy alias
+@Composable
+fun GlassmorphicBottomBar(
+    activeTab: ShellTab,
+    onTabSelected: (ShellTab) -> Unit
+) = WaveBottomBar(activeTab = activeTab, onTabSelected = onTabSelected)

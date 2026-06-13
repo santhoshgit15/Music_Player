@@ -14,16 +14,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.auramusic.theme.CrimsonPrimary
-import com.example.auramusic.theme.CrimsonSecondary
-import com.example.auramusic.theme.TatakaeSurface
-import com.example.auramusic.theme.TextGray
+import com.example.auramusic.theme.*
 import java.util.Random
 
 /**
- * A premium hardware-style interactive audio waveform timeline.
- * Generates a unique, deterministic waveform pattern for each song.
- * Tapping or dragging across the waveform adjusts the song playback position.
+ * WAVE minimal waveform timeline.
+ * Warm grey inactive bars, deep crimson played bars, fine 2dp crimson playhead.
+ * Tap or drag to seek.
  */
 @Composable
 fun WaveformProgressBar(
@@ -34,33 +31,29 @@ fun WaveformProgressBar(
     modifier: Modifier = Modifier
 ) {
     val progressPercent = if (duration > 0) progress.toFloat() / duration.toFloat() else 0f
-    
-    // Waveform rendering configuration
+
     val barsCount = 60
     val seed = songId?.hashCode()?.toLong() ?: 9999L
     val heights = remember(seed) {
         val rand = Random(seed)
         FloatArray(barsCount) {
-            // Generate heights with a smooth bell-like distribution on both ends
-            val normalizedIndex = it.toFloat() / (barsCount - 1)
-            val bellFactor = 1f - Math.pow((normalizedIndex - 0.5f) * 2.0, 2.0).toFloat().coerceIn(0f, 1f)
-            0.15f + (0.7f * rand.nextFloat() + 0.15f * bellFactor)
+            val norm = it.toFloat() / (barsCount - 1)
+            val bell = 1f - Math.pow((norm - 0.5f) * 2.0, 2.0).toFloat().coerceIn(0f, 1f)
+            0.15f + (0.65f * rand.nextFloat() + 0.20f * bell)
         }
     }
 
     var canvasWidth by remember { mutableStateOf(0f) }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        // Waveform Visual Canvas
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(64.dp)
+                .height(56.dp)
                 .pointerInput(seed, duration) {
                     detectTapGestures { offset ->
                         if (canvasWidth > 0 && duration > 0) {
-                            val fraction = (offset.x / canvasWidth).coerceIn(0f, 1f)
-                            onSeek((fraction * duration).toLong())
+                            onSeek(((offset.x / canvasWidth).coerceIn(0f, 1f) * duration).toLong())
                         }
                     }
                 }
@@ -68,8 +61,7 @@ fun WaveformProgressBar(
                     detectDragGestures { change, _ ->
                         change.consume()
                         if (canvasWidth > 0 && duration > 0) {
-                            val fraction = (change.position.x / canvasWidth).coerceIn(0f, 1f)
-                            onSeek((fraction * duration).toLong())
+                            onSeek(((change.position.x / canvasWidth).coerceIn(0f, 1f) * duration).toLong())
                         }
                     }
                 }
@@ -80,57 +72,44 @@ fun WaveformProgressBar(
                 val height = size.height
                 val centerY = height / 2
 
-                val activeColor = CrimsonSecondary // Glowing crimson red
-                val inactiveColor = TatakaeSurface // Dark tactile surface
-                val playheadColor = CrimsonSecondary // Matching crimson for pointer
+                // WAVE color palette
+                val activeColor   = WaveAccent              // Deep crimson
+                val inactiveColor = Color(0xFFDDDAD6)       // Warm light grey
 
-                val gapRatio = 0.4f // 40% gap between bars
+                val gapRatio = 0.35f
                 val totalSlots = barsCount + (barsCount - 1) * gapRatio
                 val barWidth = width / totalSlots
                 val gapWidth = barWidth * gapRatio
 
-                // Draw each waveform bar
                 for (i in 0 until barsCount) {
-                    val barHeight = heights[i] * height * 0.75f
+                    val barHeight = heights[i] * height * 0.72f
                     val x = i * (barWidth + gapWidth) + (barWidth / 2)
-                    
-                    // Determine if this bar has been traversed by the playhead
                     val barPercent = i.toFloat() / (barsCount - 1)
-                    val isPastPlayhead = progressPercent >= barPercent
-                    val barColor = if (isPastPlayhead) activeColor else inactiveColor
+                    val isPast = progressPercent >= barPercent
 
                     drawLine(
-                        color = barColor,
+                        color = if (isPast) activeColor else inactiveColor,
                         start = Offset(x, centerY - barHeight / 2),
-                        end = Offset(x, centerY + barHeight / 2),
+                        end   = Offset(x, centerY + barHeight / 2),
                         strokeWidth = barWidth,
                         cap = StrokeCap.Round
                     )
                 }
 
-                // Draw glowing Playhead Line
+                // Fine 2dp playhead line — no glow, no circle
                 val playheadX = progressPercent * width
-                
-                // Draw dynamic bottom pointer/glow
-                drawCircle(
-                    color = playheadColor.copy(alpha = 0.25f),
-                    radius = 8f,
-                    center = Offset(playheadX, centerY)
-                )
-                
                 drawLine(
-                    color = playheadColor,
+                    color = WaveAccent,
                     start = Offset(playheadX, 0f),
-                    end = Offset(playheadX, height),
-                    strokeWidth = 3f,
+                    end   = Offset(playheadX, height),
+                    strokeWidth = 2.5f,
                     cap = StrokeCap.Round
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
-        // Time Indicator Row
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -138,18 +117,18 @@ fun WaveformProgressBar(
         ) {
             val currMin = progress / 1000 / 60
             val currSec = (progress / 1000) % 60
-            val durMin = duration / 1000 / 60
-            val durSec = (duration / 1000) % 60
+            val durMin  = duration / 1000 / 60
+            val durSec  = (duration / 1000) % 60
 
             Text(
                 text = String.format("%d:%02d", currMin, currSec),
                 fontSize = 11.sp,
-                color = TextGray
+                color = WaveTextSecondary
             )
             Text(
                 text = String.format("%d:%02d", durMin, durSec),
                 fontSize = 11.sp,
-                color = TextGray
+                color = WaveTextSecondary
             )
         }
     }

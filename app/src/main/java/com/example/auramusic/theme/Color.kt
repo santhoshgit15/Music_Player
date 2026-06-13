@@ -2,58 +2,69 @@ package com.example.auramusic.theme
 
 import androidx.compose.ui.graphics.Color
 
-// ─── TATAKAE Color System ───────────────────────────────────────
-// Inspired by Mikasa Ackerman, Attack on Titan, luxury audio hardware
+// ─── WAVE Color System ──────────────────────────────────────────
+// Inspired by Braun, Teenage Engineering, Sony Walkman premium hardware
+// Philosophy: Calm, tactile, expensive, intentional.
 
-// Core Backgrounds
-val TatakaeBlack       = Color(0xFF050505)  // Ultimate deep black background
-val TatakaeSurface     = Color(0xFF101010)  // Elevated surface
-val TatakaeCard        = Color(0xFF161616)  // Card backgrounds
-val TatakaeCardLight   = Color(0xFF1C1C1C)  // Slightly elevated card variant
+// ── Backgrounds ─────────────────────────────────────────────────
+val WaveBackground     = Color(0xFFF6F4F1)  // Warm off-white background
+val WaveSurface        = Color(0xFFFFFFFF)  // Pure white surface
+val WaveSecondSurface  = Color(0xFFF1EEEA)  // Light cream — secondary surface
+val WaveCard           = Color(0xFFF1EEEA)  // Card backgrounds
 
-// Primary Accent — Mikasa's Crimson Scarf
-val CrimsonPrimary     = Color(0xFFA30015)  // Deep blood crimson
-val CrimsonSecondary   = Color(0xFFD1112E)  // Bright crimson accent
-val CrimsonGlow        = Color(0x33D1112E)  // Subtle red glow (20% alpha)
-val CrimsonDim         = Color(0xFF5A0010)  // Muted deep red
+// ── Borders & Dividers ───────────────────────────────────────────
+val WaveBorder         = Color(0xFFE8E5E1)  // Subtle warm border
+val WaveDivider        = Color(0xFFECE9E5)  // Section dividers
 
-// Text Colors
-val TextWhite          = Color(0xFFEEEEEE)  // Primary text
-val TextGray           = Color(0xFF8A8A8A)  // Secondary text
-val TextDim            = Color(0xFF555555)  // Tertiary/disabled text
+// ── Text ─────────────────────────────────────────────────────────
+val WaveTextPrimary    = Color(0xFF121212)  // Near-black primary text
+val WaveTextSecondary  = Color(0xFF777777)  // Mid-grey secondary text
+val WaveTextDisabled   = Color(0xFFAAAAAA)  // Disabled / label text
 
-// Borders & Separators
-val BorderSubtle       = Color(0xFF222222)  // Subtle card borders
-val BorderActive       = Color(0xFF333333)  // Slightly visible borders
-val DividerColor       = Color(0xFF1A1A1A)  // Dividers between items
+// ── Accent — single accent only ──────────────────────────────────
+val WaveAccent         = Color(0xFF8B0000)  // Deep crimson — for active states, playhead, knob indicator
 
-// Status & Functional Colors
-val ActiveGreen        = Color(0xFF2ECC71)  // Active/online indicator
-val WarningAmber       = Color(0xFFF39C12)  // Warning states
-val ErrorRed           = Color(0xFFE74C3C)  // Error states
+// ── Knob palette ─────────────────────────────────────────────────
+val KnobSurface        = Color(0xFFFFFFFF)  // Knob body center
+val KnobEdge           = Color(0xFFD4D0CB)  // Knob body edge (gives physical depth)
+val KnobBezel          = Color(0xFFE8E5E1)  // Outer bezel ring
+val KnobTickInactive   = Color(0xFFD4D0CB)  // Inactive tick LED
+val KnobTickActive     = Color(0xFF8B0000)  // Active tick LED
 
-// Legacy compatibility aliases (used by existing components)
-val DarkBg             = TatakaeBlack
-val DarkSurface        = TatakaeSurface
-val AuraPink           = CrimsonSecondary   // Remap pink → crimson
-val AuraBlue           = CrimsonPrimary     // Remap blue → deep crimson
-val AuraPurple         = CrimsonPrimary     // Remap purple → deep crimson
-val AuraIndigo         = TatakaeSurface     // Remap indigo → surface
-
-// Glassmorphism replacements (now solid dark)
-val GlassBgDark        = Color(0xFF141414)
-val GlassBgLight       = Color(0xFFF5F5F5)
-val GlassBorderDark    = Color(0xFF2A2A2A)
-val GlassBorderLight   = Color(0x3B000000)
-
-// Material mappings
-val PrimaryDark        = CrimsonSecondary
-val SecondaryDark      = CrimsonPrimary
-val TertiaryDark       = TextGray
-val PrimaryLight       = CrimsonPrimary
-val SecondaryLight     = CrimsonSecondary
-val TertiaryLight      = TextGray
-
-// Light mode backgrounds
-val LightBg            = Color(0xFFF8F8F8)
-val LightSurface       = Color(0xFFFFFFFF)
+// ─── Legacy aliases (kept so existing component imports compile) ──
+// All dark tokens now map to WAVE equivalents
+val TatakaeBlack       = WaveBackground
+val TatakaeSurface     = WaveSurface
+val TatakaeCard        = WaveCard
+val TatakaeCardLight   = WaveSecondSurface
+val CrimsonPrimary     = WaveAccent
+val CrimsonSecondary   = WaveAccent
+val CrimsonGlow        = Color(0x00000000)
+val CrimsonDim         = WaveAccent.copy(alpha = 0.6f)
+val TextWhite          = WaveTextPrimary
+val TextGray           = WaveTextSecondary
+val TextDim            = WaveTextDisabled
+val BorderSubtle       = WaveBorder
+val BorderActive       = WaveBorder
+val DividerColor       = WaveDivider
+val ActiveGreen        = Color(0xFF2ECC71)
+val WarningAmber       = Color(0xFFF39C12)
+val ErrorRed           = Color(0xFFE74C3C)
+val DarkBg             = WaveBackground
+val DarkSurface        = WaveSurface
+val AuraPink           = WaveAccent
+val AuraBlue           = WaveAccent
+val AuraPurple         = WaveAccent
+val AuraIndigo         = WaveSurface
+val GlassBgDark        = WaveCard
+val GlassBgLight       = WaveSurface
+val GlassBorderDark    = WaveBorder
+val GlassBorderLight   = WaveBorder
+val PrimaryDark        = WaveAccent
+val SecondaryDark      = WaveAccent
+val TertiaryDark       = WaveTextSecondary
+val PrimaryLight       = WaveAccent
+val SecondaryLight     = WaveAccent
+val TertiaryLight      = WaveTextSecondary
+val LightBg            = WaveBackground
+val LightSurface       = WaveSurface

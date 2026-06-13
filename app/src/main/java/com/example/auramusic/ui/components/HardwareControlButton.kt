@@ -1,6 +1,6 @@
 package com.example.auramusic.ui.components
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -13,22 +13,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.auramusic.theme.CrimsonSecondary
-import com.example.auramusic.theme.TatakaeBlack
-import com.example.auramusic.theme.TatakaeCard
-import com.example.auramusic.theme.TatakaeSurface
+import com.example.auramusic.theme.*
 
 /**
- * A highly tactile, Braun-inspired neumorphic industrial control button.
- * Supports square (rounded corners) and circular forms.
- * Animates scale and bezel shadows dynamically when pressed.
- * Features a glowing crimson LED indicator dot and active color overrides.
+ * WAVE hardware-inspired control button.
+ * Light cream surface, near-black icon, soft scale micro-animation on press.
+ * Active state shows the crimson accent dot indicator — like a physical LED.
  */
 @Composable
 fun HardwareControlButton(
@@ -40,31 +35,32 @@ fun HardwareControlButton(
     isCircular: Boolean = false,
     size: Dp = 48.dp,
     iconSize: Dp = 20.dp,
-    activeGlowColor: Color = CrimsonSecondary
+    activeGlowColor: Color = WaveAccent       // "glow" kept as param name for compat
 ) {
     var isPressed by remember { mutableStateOf(false) }
+
     val animatedScale by animateFloatAsState(
-        targetValue = if (isPressed) 0.92f else 1.0f,
+        targetValue = if (isPressed) 0.91f else 1.0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessHigh
+        ),
         label = "button_scale"
     )
 
-    val shape = if (isCircular) CircleShape else RoundedCornerShape(12.dp)
-    
-    // Industrial Bezel Gradients based on pressed state
-    val buttonBrush = if (isPressed) {
-        Brush.verticalGradient(
-            colors = listOf(TatakaeBlack, TatakaeSurface)
-        )
-    } else {
-        Brush.verticalGradient(
-            colors = listOf(TatakaeCard, TatakaeBlack)
-        )
+    val shape = if (isCircular) CircleShape else RoundedCornerShape(10.dp)
+
+    // Background: circle play button gets WaveAccent fill when active, others stay cream
+    val bgColor = when {
+        isCircular && isActive -> WaveAccent
+        isCircular             -> WaveSecondSurface
+        else                   -> WaveSecondSurface
     }
 
-    val borderColors = if (isPressed) {
-        listOf(Color.Black.copy(alpha = 0.8f), Color.White.copy(alpha = 0.05f))
-    } else {
-        listOf(Color.White.copy(alpha = 0.08f), Color.Black.copy(alpha = 0.6f))
+    val iconTint = when {
+        isCircular && isActive -> Color.White
+        isActive               -> WaveAccent
+        else                   -> WaveTextPrimary
     }
 
     Box(
@@ -75,52 +71,38 @@ fun HardwareControlButton(
                 detectTapGestures(
                     onPress = {
                         isPressed = true
-                        try {
-                            awaitRelease()
-                        } finally {
-                            isPressed = false
-                        }
+                        try { awaitRelease() } finally { isPressed = false }
                         onClick()
                     }
                 )
             }
             .clip(shape)
-            .background(buttonBrush)
-            .border(1.dp, Brush.verticalGradient(borderColors), shape),
+            .background(bgColor)
+            .border(1.dp, WaveBorder, shape),
         contentAlignment = Alignment.Center
     ) {
-        // Glowing Background for active round play/pause buttons
-        if (isCircular && isActive) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .border(2.dp, activeGlowColor.copy(alpha = 0.7f), shape)
-            )
-        }
-
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxSize()
         ) {
-            // Draw a subtle LED status indicator dot at the top of non-play/pause active buttons
+            // Tiny LED status dot above the icon for non-circular active states
             if (!isCircular) {
                 Box(
                     modifier = Modifier
                         .size(4.dp)
                         .clip(CircleShape)
                         .background(
-                            if (isActive) activeGlowColor else Color.White.copy(alpha = 0.05f)
+                            if (isActive) WaveAccent else WaveBorder
                         )
                 )
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(5.dp))
             }
 
-            // Central Icon
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                tint = if (isActive) activeGlowColor else Color.White.copy(alpha = 0.7f),
+                tint = iconTint,
                 modifier = Modifier.size(iconSize)
             )
         }

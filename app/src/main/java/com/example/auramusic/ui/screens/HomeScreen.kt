@@ -1,23 +1,25 @@
 package com.example.auramusic.ui.screens
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -25,12 +27,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import coil.compose.AsyncImage
 import com.example.auramusic.data.repository.Song
-import com.example.auramusic.ui.components.GlassCard
-import com.example.auramusic.ui.components.DarkCard
 import com.example.auramusic.ui.viewmodel.HomeViewModel
 import com.example.auramusic.ui.viewmodel.MusicViewModel
+import com.example.auramusic.ui.viewmodel.LibraryViewModel
 import com.example.auramusic.theme.*
 
+// ─────────────────────────────────────────────────────────────────
+// HOME SCREEN
+// WAVE logo only. Recently Played, Albums, Playlists.
+// Small cards, generous whitespace. Mini-player at bottom.
+// ─────────────────────────────────────────────────────────────────
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
@@ -38,459 +44,227 @@ fun HomeScreen(
     onNavigate: (NavKey) -> Unit
 ) {
     val recentlyPlayed by viewModel.recentlyPlayed.collectAsStateWithLifecycle()
-    val mostPlayed by viewModel.mostPlayed.collectAsStateWithLifecycle()
-    val favoriteSongs by viewModel.favoriteSongs.collectAsStateWithLifecycle()
+    val mostPlayed     by viewModel.mostPlayed.collectAsStateWithLifecycle()
+    val favoriteSongs  by viewModel.favoriteSongs.collectAsStateWithLifecycle()
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(TatakaeBlack)
-            .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
-        contentPadding = PaddingValues(top = 28.dp, bottom = 40.dp)
+            .background(WaveBackground),
+        contentPadding = PaddingValues(top = 32.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
-        // 1. Header & Dynamic Greeting
+        // ── Logo / Header ─────────────────────────────────────────
         item {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = viewModel.greetingText,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextWhite,
-                    letterSpacing = 1.sp
-                )
-                Text(
-                    text = "Keep Moving Forward",
-                    fontSize = 13.sp,
-                    color = CrimsonSecondary,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.5.sp
-                )
-            }
-        }
-
-        // 2. Continue Listening Card (if there is recently played history)
-        if (recentlyPlayed.isNotEmpty()) {
-            val lastSong = recentlyPlayed.first()
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "Continue Listening",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextWhite,
-                        letterSpacing = 0.5.sp
-                    )
-                    
-                    DarkCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(96.dp)
-                            .clickable {
-                                musicViewModel.playSong(recentlyPlayed, 0)
-                            },
-                        borderRadius = 18.dp,
-                        glowColor = CrimsonPrimary.copy(alpha = 0.1f)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(72.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(TatakaeSurface)
-                            ) {
-                                AsyncImage(
-                                    model = lastSong.artworkUri,
-                                    contentDescription = "Cover",
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            }
-                            
-                            Spacer(modifier = Modifier.width(16.dp))
-                            
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Text(
-                                    text = lastSong.title,
-                                    color = TextWhite,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = lastSong.artist,
-                                    color = TextGray,
-                                    fontSize = 12.sp,
-                                    maxLines = 1
-                                )
-                            }
-                            
-                            Box(
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
-                                    .background(CrimsonSecondary),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.PlayArrow,
-                                    contentDescription = "Play",
-                                    tint = TextWhite,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 3. Tactile Quick Actions Row
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
             ) {
-                // Play Favorite Quick Action
-                Box(modifier = Modifier.weight(1f)) {
-                    DarkCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(78.dp)
-                            .clickable {
-                                if (favoriteSongs.isNotEmpty()) {
-                                    musicViewModel.playSong(favoriteSongs, 0)
-                                }
-                            },
-                        borderRadius = 16.dp,
-                        glowColor = CrimsonSecondary.copy(alpha = 0.15f)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(CrimsonSecondary),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Favorite,
-                                    contentDescription = "Favs",
-                                    tint = TextWhite,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column {
-                                Text("Favorites", color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                Text("${favoriteSongs.size} tracks", color = TextGray, fontSize = 10.sp)
-                            }
-                        }
-                    }
-                }
-
-                // Random Shuffle Quick Action
-                Box(modifier = Modifier.weight(1f)) {
-                    DarkCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(78.dp)
-                            .clickable {
-                                val allSongs = musicViewModel.getQueue()
-                                if (allSongs.isNotEmpty()) {
-                                    musicViewModel.playSong(allSongs.shuffled(), 0)
-                                }
-                            },
-                        borderRadius = 16.dp,
-                        glowColor = CrimsonPrimary.copy(alpha = 0.1f)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(TatakaeSurface),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Shuffle,
-                                    contentDescription = "Shuffle",
-                                    tint = CrimsonSecondary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column {
-                                Text("Tactile Shuffle", color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                Text("Mix battlefield", color = TextGray, fontSize = 10.sp)
-                            }
-                        }
-                    }
-                }
+                Text(
+                    text = "WAVE",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = WaveTextPrimary,
+                    letterSpacing = 4.sp
+                )
             }
         }
 
-        // 4. Recently Played Carousel
+        // ── Section: Recently Played ──────────────────────────────
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = "Recently Played",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextWhite,
-                    letterSpacing = 0.5.sp
-                )
-
-                if (recentlyPlayed.isEmpty()) {
-                    DarkCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(110.dp),
-                        borderRadius = 18.dp
-                    ) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(
-                                "No recently played tracks.",
-                                color = TextGray,
-                                fontSize = 12.sp,
-                                modifier = Modifier.padding(16.dp)
-                            )
-                        }
-                    }
-                } else {
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        items(recentlyPlayed) { song ->
-                            Column(
-                                modifier = Modifier
-                                    .width(110.dp)
-                                    .clickable { musicViewModel.playSong(recentlyPlayed, recentlyPlayed.indexOf(song)) }
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(110.dp)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(TatakaeSurface)
-                                ) {
-                                    AsyncImage(
-                                        model = song.artworkUri,
-                                        contentDescription = "Cover",
-                                        modifier = Modifier.fillMaxSize()
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = song.title,
-                                    color = TextWhite,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1
-                                )
-                                Text(
-                                    text = song.artist,
-                                    color = TextGray,
-                                    fontSize = 10.sp,
-                                    maxLines = 1
-                                )
-                            }
-                        }
-                    }
-                }
+            HomeSectionHeader(title = "Recently Played") {
+                // "See all" tap could navigate, no-op for now
             }
         }
 
-        // 5. Tactical Recommendations (Attack on Titan themed)
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = "Tactical Selections",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextWhite,
-                    letterSpacing = 0.5.sp
-                )
-
+            if (recentlyPlayed.isEmpty()) {
+                HomeEmptyHint("Play a track to see it here.")
+            } else {
                 LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    contentPadding = PaddingValues(horizontal = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    items(viewModel.trendingPlaylists) { plist ->
-                        DarkCard(
-                            modifier = Modifier
-                                .width(230.dp)
-                                .height(120.dp),
-                            borderRadius = 20.dp,
-                            glowColor = Color(plist.gradientColors[0]).copy(alpha = 0.3f)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(
-                                        Brush.linearGradient(
-                                            colors = plist.gradientColors.map { Color(it).copy(alpha = 0.12f) }
-                                        )
-                                    )
-                                    .padding(16.dp)
-                            ) {
-                                Column(modifier = Modifier.align(Alignment.BottomStart)) {
-                                    Text(
-                                        text = plist.name,
-                                        color = TextWhite,
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = plist.description,
-                                        color = TextGray,
-                                        fontSize = 10.sp,
-                                        maxLines = 2
-                                    )
-                                }
-
-                                Box(
-                                    modifier = Modifier
-                                        .size(34.dp)
-                                        .clip(CircleShape)
-                                        .background(CrimsonSecondary)
-                                        .align(Alignment.TopEnd)
-                                        .clickable {
-                                            val queue = musicViewModel.getQueue()
-                                            if (queue.isNotEmpty()) {
-                                                musicViewModel.playSong(queue.shuffled(), 0)
-                                            }
-                                        },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.PlayArrow,
-                                        contentDescription = "Play",
-                                        tint = TextWhite,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
+                    itemsIndexed(recentlyPlayed.take(12)) { index, song ->
+                        HomeAlbumCard(
+                            song = song,
+                            onClick = {
+                                musicViewModel.playSong(recentlyPlayed, index)
                             }
-                        }
+                        )
                     }
                 }
             }
+            Spacer(modifier = Modifier.height(28.dp))
         }
 
-        // 6. Featured Top Played Tracks (Most Played)
+        // ── Section: Most Played (Albums) ─────────────────────────
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = "Top Resonant Tracks",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextWhite,
-                    letterSpacing = 0.5.sp
-                )
+            HomeSectionHeader(title = "Albums") {}
+        }
 
-                if (mostPlayed.isEmpty()) {
-                    DarkCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(80.dp),
-                        borderRadius = 18.dp
-                    ) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(
-                                "No tracks logged yet.",
-                                color = TextGray,
-                                fontSize = 12.sp
-                            )
-                        }
-                    }
-                } else {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        mostPlayed.forEachIndexed { index, song ->
-                            DarkCard(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(64.dp)
-                                    .clickable { musicViewModel.playSong(mostPlayed, index) },
-                                borderRadius = 14.dp
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "#${index + 1}",
-                                        color = CrimsonSecondary,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.width(32.dp)
-                                    )
-
-                                    Box(
-                                        modifier = Modifier
-                                            .size(42.dp)
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(TatakaeSurface)
-                                    ) {
-                                        AsyncImage(
-                                            model = song.artworkUri,
-                                            contentDescription = "Cover",
-                                            modifier = Modifier.fillMaxSize()
-                                        )
-                                    }
-
-                                    Spacer(modifier = Modifier.width(12.dp))
-
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = song.title,
-                                            color = TextWhite,
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            maxLines = 1
-                                        )
-                                        Text(
-                                            text = song.artist,
-                                            color = TextGray,
-                                            fontSize = 10.sp,
-                                            maxLines = 1
-                                        )
-                                    }
-
-                                    Text(
-                                        text = "${song.playCount} plays",
-                                        color = TextGray,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                }
+        item {
+            if (mostPlayed.isEmpty()) {
+                HomeEmptyHint("No albums yet. Scan your library.")
+            } else {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    itemsIndexed(mostPlayed.take(10)) { index, song ->
+                        HomeAlbumCard(
+                            song = song,
+                            albumLabel = song.album,
+                            onClick = {
+                                musicViewModel.playSong(mostPlayed, index)
                             }
-                        }
+                        )
                     }
                 }
             }
+            Spacer(modifier = Modifier.height(28.dp))
+        }
+
+        // ── Section: Favorites / Playlists ───────────────────────
+        item {
+            HomeSectionHeader(title = "Playlists") {}
+        }
+
+        item {
+            if (favoriteSongs.isEmpty()) {
+                HomeEmptyHint("Heart a track to add it here.")
+            } else {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    itemsIndexed(favoriteSongs.take(10)) { index, song ->
+                        HomeAlbumCard(
+                            song = song,
+                            onClick = {
+                                musicViewModel.playSong(favoriteSongs, index)
+                            }
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+    }
+}
+
+// ── Section Header ────────────────────────────────────────────────
+@Composable
+private fun HomeSectionHeader(title: String, onSeeAll: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = WaveTextPrimary,
+            letterSpacing = 0.5.sp
+        )
+        Text(
+            text = "See all",
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            color = WaveTextSecondary,
+            modifier = Modifier
+                .clickable { onSeeAll() }
+                .padding(4.dp)
+        )
+    }
+}
+
+// ── Empty Hint ────────────────────────────────────────────────────
+@Composable
+private fun HomeEmptyHint(text: String) {
+    Box(
+        modifier = Modifier
+            .padding(horizontal = 24.dp)
+            .fillMaxWidth()
+            .height(72.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Text(
+            text = text,
+            fontSize = 12.sp,
+            color = WaveTextDisabled,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+// ── Album Card — 88dp square + 2-line label ───────────────────────
+@Composable
+private fun HomeAlbumCard(
+    song: Song,
+    albumLabel: String? = null,
+    onClick: () -> Unit
+) {
+    var pressed by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.94f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessHigh),
+        label = "card_scale"
+    )
+
+    Column(
+        modifier = Modifier
+            .width(90.dp)
+            .scale(scale)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null
+            ) {
+                pressed = true
+                onClick()
+            }
+    ) {
+        Box(
+            modifier = Modifier
+                .size(90.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(WaveSecondSurface)
+        ) {
+            AsyncImage(
+                model = song.artworkUri,
+                contentDescription = "Cover",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Text(
+            text = albumLabel ?: song.title,
+            color = WaveTextPrimary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1
+        )
+        Text(
+            text = song.artist,
+            color = WaveTextSecondary,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1
+        )
+    }
+
+    // Reset pressed state after a frame
+    LaunchedEffect(pressed) {
+        if (pressed) {
+            kotlinx.coroutines.delay(150)
+            pressed = false
         }
     }
 }

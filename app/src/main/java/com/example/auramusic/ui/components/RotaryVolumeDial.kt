@@ -20,177 +20,159 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * A realistic rotary volume dial based on high-end hardware audio equipment.
- * Renders circular tick marks (LEDs) around it which light up in crimson red based on the volume.
- * Users can rotate the knob clockwise and counter-clockwise to adjust the music volume.
+ * WAVE Premium Hardware Rotary Knob.
+ *
+ * Looks like a high-end physical rotary control — machined aluminium body,
+ * engraved dot tick marks around the bezel, a deep crimson indicator line.
+ * Drag rotates the knob and updates the value [0..1].
+ *
+ * @param value        Current position 0.0 to 1.0
+ * @param onValueChanged  Callback with new value on drag
  */
 @Composable
-fun RotaryVolumeDial(
-    volume: Float,
-    onVolumeChanged: (Float) -> Unit,
+fun RotaryKnob(
+    value: Float,
+    onValueChanged: (Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // 270 degrees sweep with a 90 degrees gap at the bottom.
-    // Face-down is 90 degrees in Standard polar coordinates (0 is right, 90 is down, 180 is left, 270 is up).
-    // Sweep starts at 135 degrees (bottom-left) and ends at 405 (which is 45) degrees (bottom-right).
+    // 270° sweep, 90° dead zone at the bottom (standard knob geometry)
     val startAngle = 135f
     val sweepAngle = 270f
-    val endAngle = startAngle + sweepAngle
 
     var canvasSize by remember { mutableStateOf(Offset.Zero) }
 
     Box(
         modifier = modifier
-            .size(100.dp)
+            .size(86.dp)
             .pointerInput(Unit) {
                 detectDragGestures { change, _ ->
                     change.consume()
-                    val centerX = canvasSize.x / 2
-                    val centerY = canvasSize.y / 2
-                    val touchX = change.position.x
-                    val touchY = change.position.y
+                    val cx = canvasSize.x / 2
+                    val cy = canvasSize.y / 2
+                    val dx = change.position.x - cx
+                    val dy = change.position.y - cy
 
-                    val dx = touchX - centerX
-                    val dy = touchY - centerY
-
-                    // Calculate touch angle in radians, convert to degrees (0 to 360)
                     var angleDeg = Math.toDegrees(atan2(dy, dx).toDouble()).toFloat()
-                    if (angleDeg < 0) {
-                        angleDeg += 360f
-                    }
+                    if (angleDeg < 0) angleDeg += 360f
 
-                    // Map touch angle to relative angle from startAngle (135 deg)
-                    var relativeAngle = angleDeg - startAngle
-                    if (relativeAngle < 0) {
-                        relativeAngle += 360f
-                    }
+                    var relative = angleDeg - startAngle
+                    if (relative < 0) relative += 360f
 
-                    // Check if the relative angle falls in the 270-degree active range or the 90-degree dead zone.
-                    val newVolume = when {
-                        relativeAngle <= sweepAngle -> {
-                            // Inside active sweep
-                            relativeAngle / sweepAngle
-                        }
-                        relativeAngle > sweepAngle && relativeAngle <= 315f -> {
-                            // Dead zone closer to startAngle (0 volume)
-                            0f
-                        }
-                        else -> {
-                            // Dead zone closer to endAngle (1.0 volume)
-                            1f
-                        }
+                    val newValue = when {
+                        relative <= sweepAngle -> relative / sweepAngle
+                        relative > sweepAngle && relative <= 315f -> 0f
+                        else -> 1f
                     }
-                    onVolumeChanged(newVolume.coerceIn(0f, 1f))
+                    onValueChanged(newValue.coerceIn(0f, 1f))
                 }
             }
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             canvasSize = Offset(size.width, size.height)
-            val centerX = size.width / 2
-            val centerY = size.height / 2
+            val cx = size.width / 2
+            val cy = size.height / 2
             val radius = size.width.coerceAtMost(size.height) / 2
 
-            // Colors mapping to TATAKAE dark luxury palette
-            val shadowColor = Color.Black.copy(alpha = 0.6f)
-            val crimsonRed = CrimsonSecondary
-            val dimLed = Color(0xFF221113) // Muted deep dark red
-
-            // --- 1. Draw Outer Shadow & Bezel Area ---
+            // ── 1. Outer bezel ring ──────────────────────────────
             drawCircle(
-                color = shadowColor,
-                radius = radius * 0.82f,
-                center = Offset(centerX, centerY + 4f)
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(TatakaeCard, TatakaeBlack),
-                    center = Offset(centerX, centerY),
-                    radius = radius * 0.85f
-                ),
-                radius = radius * 0.8f,
-                center = Offset(centerX, centerY)
+                color = KnobBezel,
+                radius = radius * 0.98f,
+                center = Offset(cx, cy)
             )
 
-            // --- 2. Draw Crimson LED Ticks Around Dial ---
-            val numTicks = 18
-            val tickRadius = radius * 0.9f
+            // Subtle inner shadow for physical depth
+            drawCircle(
+                color = Color(0xFF000000).copy(alpha = 0.07f),
+                radius = radius * 0.85f,
+                center = Offset(cx, cy + 3f)
+            )
+
+            // ── 2. Tick marks (engraved dots) ────────────────────
+            val numTicks = 17
+            val tickRadius = radius * 0.88f
             for (i in 0 until numTicks) {
-                val tickAngleDeg = startAngle + i * (sweepAngle / (numTicks - 1))
-                val tickAngleRad = Math.toRadians(tickAngleDeg.toDouble())
-                val tickX = centerX + tickRadius * cos(tickAngleRad).toFloat()
-                val tickY = centerY + tickRadius * sin(tickAngleRad).toFloat()
+                val angle = startAngle + i * (sweepAngle / (numTicks - 1))
+                val rad   = Math.toRadians(angle.toDouble())
+                val tx    = cx + tickRadius * cos(rad).toFloat()
+                val ty    = cy + tickRadius * sin(rad).toFloat()
+                val thresh = i.toFloat() / (numTicks - 1)
+                val isLit = value >= thresh
 
-                // Decide if LED is active
-                val tickVolumeThresh = i.toFloat() / (numTicks - 1)
-                val isActive = volume >= tickVolumeThresh
-
-                if (isActive) {
-                    // Glowing active red LED
-                    drawCircle(
-                        color = crimsonRed.copy(alpha = 0.3f),
-                        radius = 7f,
-                        center = Offset(tickX, tickY)
-                    )
-                    drawCircle(
-                        color = crimsonRed,
-                        radius = 4f,
-                        center = Offset(tickX, tickY)
-                    )
-                } else {
-                    // Inactive dim grey/red LED
-                    drawCircle(
-                        color = dimLed,
-                        radius = 4f,
-                        center = Offset(tickX, tickY)
-                    )
-                }
+                // Lit ticks are crimson; unlit are warm grey
+                drawCircle(
+                    color = if (isLit) WaveAccent else KnobTickInactive,
+                    radius = if (isLit) 3.5f else 2.5f,
+                    center = Offset(tx, ty)
+                )
             }
 
-            // --- 3. Draw Neumorphic Knob Body ---
-            val knobRadius = radius * 0.65f
+            // ── 3. Knob body — machined aluminium look ───────────
+            val knobRadius = radius * 0.68f
+
+            // Radial gradient: bright center → warm edge = physical convex surface
             drawCircle(
-                brush = Brush.verticalGradient(
-                    colors = listOf(TatakaeCard, TatakaeBlack)
+                brush = Brush.radialGradient(
+                    colors = listOf(KnobSurface, KnobEdge),
+                    center = Offset(cx - knobRadius * 0.15f, cy - knobRadius * 0.15f),
+                    radius = knobRadius * 1.2f
                 ),
                 radius = knobRadius,
-                center = Offset(centerX, centerY)
+                center = Offset(cx, cy)
             )
-            
-            // Subtle inner concentric ring for industrial texture
+
+            // Fine concentric groove (engraved ring texture)
             drawCircle(
-                color = Color.White.copy(alpha = 0.03f),
-                radius = knobRadius * 0.8f,
-                center = Offset(centerX, centerY),
-                style = Stroke(width = 2f)
+                color = Color(0xFF000000).copy(alpha = 0.06f),
+                radius = knobRadius * 0.78f,
+                center = Offset(cx, cy),
+                style = Stroke(width = 1.2f)
+            )
+            drawCircle(
+                color = Color(0xFF000000).copy(alpha = 0.04f),
+                radius = knobRadius * 0.58f,
+                center = Offset(cx, cy),
+                style = Stroke(width = 1f)
             )
 
-            // --- 4. Draw Radial Value Indicator Line ---
-            val currentAngle = startAngle + volume * sweepAngle
-            val currentAngleRad = Math.toRadians(currentAngle.toDouble())
-            
-            // Indicator starts from 20% out from center to 85% of knob radius
-            val lineStartRadius = knobRadius * 0.2f
-            val lineEndRadius = knobRadius * 0.85f
-
-            val startX = centerX + lineStartRadius * cos(currentAngleRad).toFloat()
-            val startY = centerY + lineStartRadius * sin(currentAngleRad).toFloat()
-            val endX = centerX + lineEndRadius * cos(currentAngleRad).toFloat()
-            val endY = centerY + lineEndRadius * sin(currentAngleRad).toFloat()
+            // ── 4. Indicator line (deep crimson) ─────────────────
+            val indicatorAngle    = startAngle + value * sweepAngle
+            val indicatorAngleRad = Math.toRadians(indicatorAngle.toDouble())
+            val lineStart = knobRadius * 0.22f
+            val lineEnd   = knobRadius * 0.82f
 
             drawLine(
-                color = crimsonRed,
-                start = Offset(startX, startY),
-                end = Offset(endX, endY),
-                strokeWidth = 5f,
+                color = WaveAccent,
+                start = Offset(
+                    cx + lineStart * cos(indicatorAngleRad).toFloat(),
+                    cy + lineStart * sin(indicatorAngleRad).toFloat()
+                ),
+                end = Offset(
+                    cx + lineEnd * cos(indicatorAngleRad).toFloat(),
+                    cy + lineEnd * sin(indicatorAngleRad).toFloat()
+                ),
+                strokeWidth = 3.5f,
                 cap = StrokeCap.Round
             )
-            
-            // Small subtle center metal cap
+
+            // Tiny metal center cap
             drawCircle(
-                color = TatakaeSurface,
-                radius = knobRadius * 0.15f,
-                center = Offset(centerX, centerY)
+                color = KnobEdge,
+                radius = knobRadius * 0.14f,
+                center = Offset(cx, cy)
+            )
+            drawCircle(
+                color = Color.White.copy(alpha = 0.7f),
+                radius = knobRadius * 0.07f,
+                center = Offset(cx - knobRadius * 0.04f, cy - knobRadius * 0.04f)
             )
         }
     }
 }
+
+// ── Legacy alias — keeps PlaybackControlDeck compiling ──────────
+@Composable
+fun RotaryVolumeDial(
+    volume: Float,
+    onVolumeChanged: (Float) -> Unit,
+    modifier: Modifier = Modifier
+) = RotaryKnob(value = volume, onValueChanged = onVolumeChanged, modifier = modifier)

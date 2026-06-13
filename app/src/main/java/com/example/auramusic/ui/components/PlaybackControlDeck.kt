@@ -4,19 +4,24 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
-import com.example.auramusic.theme.CrimsonSecondary
-import com.example.auramusic.theme.TextGray
+import com.example.auramusic.theme.*
 
 /**
- * A hardware-inspired unified audio control deck.
- * Aligns the tactile rotary volume dial on the left and the industrial neumorphic buttons on the right.
+ * WAVE Unified Playback Control Deck.
+ *
+ * Row 1 — Playback buttons: ♥  ⏮  ▶/⏸  ⏭  ⇄
+ * Row 2 — Three hardware rotary knobs: VOLUME · PROGRESS · BASS
+ *
+ * The PROGRESS knob maps to the song seek position.
+ * The BASS knob is a cosmetic preference retained in ViewModel state.
  */
 @Composable
 fun PlaybackControlDeck(
@@ -30,100 +35,130 @@ fun PlaybackControlDeck(
     onShuffleToggle: () -> Unit,
     repeat: Int,
     onRepeatToggle: () -> Unit,
+    // Progress knob
+    progress: Float = 0f,
+    onProgressChanged: (Float) -> Unit = {},
+    // Bass knob (cosmetic state)
+    bass: Float = 0.5f,
+    onBassChanged: (Float) -> Unit = {},
+    // Favorite
+    isFavorite: Boolean = false,
+    onFavoriteToggle: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Row(
+    Column(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        // --- Left Section: Rotary Volume Column ---
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.wrapContentWidth()
-        ) {
-            RotaryVolumeDial(
-                volume = volume,
-                onVolumeChanged = onVolumeChanged,
-                modifier = Modifier.size(80.dp)
-            )
-            
-            Spacer(modifier = Modifier.height(4.dp))
-            
-            Text(
-                text = "— VOLUME +",
-                fontSize = 8.sp,
-                color = TextGray.copy(alpha = 0.5f),
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.5.sp
-            )
-        }
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        // --- Right Section: Neumorphic Playback Controls Row ---
+        // ── Row 1: Playback Controls ──────────────────────────────
         Row(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // 1. Shuffle Button
+            // Favorite
             HardwareControlButton(
-                onClick = onShuffleToggle,
-                icon = Icons.Default.Shuffle,
-                contentDescription = "Shuffle",
-                isActive = shuffle,
-                size = 42.dp,
-                iconSize = 16.dp,
-                activeGlowColor = CrimsonSecondary
+                onClick = onFavoriteToggle,
+                icon = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                contentDescription = "Favorite",
+                isActive = isFavorite,
+                size = 44.dp,
+                iconSize = 18.dp
             )
 
-            // 2. Previous Button
+            // Previous
             HardwareControlButton(
                 onClick = onPrevious,
                 icon = Icons.Default.SkipPrevious,
                 contentDescription = "Previous",
-                size = 42.dp,
-                iconSize = 20.dp,
-                activeGlowColor = CrimsonSecondary
+                size = 44.dp,
+                iconSize = 22.dp
             )
 
-            // 3. Main Play/Pause Button (Large Circular Bezel)
+            // Play / Pause (large, circle)
             HardwareControlButton(
                 onClick = onPlayPause,
                 icon = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                 contentDescription = "Play/Pause",
                 isActive = isPlaying,
                 isCircular = true,
-                size = 62.dp,
-                iconSize = 28.dp,
-                activeGlowColor = CrimsonSecondary
+                size = 64.dp,
+                iconSize = 30.dp
             )
 
-            // 4. Next Button
+            // Next
             HardwareControlButton(
                 onClick = onNext,
                 icon = Icons.Default.SkipNext,
                 contentDescription = "Next",
-                size = 42.dp,
-                iconSize = 20.dp,
-                activeGlowColor = CrimsonSecondary
+                size = 44.dp,
+                iconSize = 22.dp
             )
 
-            // 5. Repeat Button
-            val repeatIcon = when (repeat) {
-                Player.REPEAT_MODE_ONE -> Icons.Default.RepeatOne
-                else -> Icons.Default.Repeat
-            }
+            // Shuffle
             HardwareControlButton(
-                onClick = onRepeatToggle,
-                icon = repeatIcon,
-                contentDescription = "Repeat",
-                isActive = (repeat != Player.REPEAT_MODE_OFF),
-                size = 42.dp,
-                iconSize = 16.dp,
-                activeGlowColor = CrimsonSecondary
+                onClick = onShuffleToggle,
+                icon = Icons.Default.Shuffle,
+                contentDescription = "Shuffle",
+                isActive = shuffle,
+                size = 44.dp,
+                iconSize = 18.dp
             )
         }
+
+        // ── Row 2: Three Rotary Knobs ────────────────────────────
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.Bottom
+        ) {
+            // VOLUME
+            KnobWithLabel(
+                value = volume,
+                onValueChanged = onVolumeChanged,
+                label = "VOLUME"
+            )
+
+            // PROGRESS
+            KnobWithLabel(
+                value = progress,
+                onValueChanged = onProgressChanged,
+                label = "PROGRESS"
+            )
+
+            // BASS
+            KnobWithLabel(
+                value = bass,
+                onValueChanged = onBassChanged,
+                label = "BASS"
+            )
+        }
+    }
+}
+
+@Composable
+private fun KnobWithLabel(
+    value: Float,
+    onValueChanged: (Float) -> Unit,
+    label: String
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        RotaryKnob(
+            value = value,
+            onValueChanged = onValueChanged,
+            modifier = Modifier.size(86.dp)
+        )
+        Text(
+            text = label,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Medium,
+            color = WaveTextDisabled,
+            letterSpacing = 2.sp,
+            textAlign = TextAlign.Center
+        )
     }
 }

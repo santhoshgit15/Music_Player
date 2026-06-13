@@ -31,20 +31,12 @@ class HomeViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val greetingText: String
-        get() {
-            val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-            return when (hour) {
-                in 5..11 -> "Good Morning, Soldier ⚔️"
-                in 12..16 -> "Good Afternoon, Tactician 🗺️"
-                in 17..21 -> "Good Evening, Survivor 🧣"
-                else -> "Midnight Watch, Scout 🐎"
-            }
-        }
+        get() = "Welcome to WAVE"
 
     val trendingPlaylists: List<RecommendationPlaylist> = listOf(
-        RecommendationPlaylist(101, "Tatakae Echoes", "Orchestral war cries and heavy brass choruses", listOf(0xFF5A0010, 0xFFA30015)),
-        RecommendationPlaylist(102, "Mikasa's Serenade", "Melancholic acoustic guitar strings for focus", listOf(0xFF101010, 0xFF5A0010)),
-        RecommendationPlaylist(103, "Shiganshina Anthems", "Cinematic dark brass and stately strings", listOf(0xFFA30015, 0xFFD1112E)),
-        RecommendationPlaylist(104, "Wall Rose Ambient", "Quiet metallic soundscapes before the battle", listOf(0xFF161616, 0xFFA30015))
+        RecommendationPlaylist(101, "Analogue Studio", "Warm vinyl and physical reel tape recordings", listOf(0xFFF1EEEA, 0xFFE8E5E1)),
+        RecommendationPlaylist(102, "Warm Acoustics", "Natural wood acoustic guitar and soft piano", listOf(0xFFFFFFFF, 0xFFF1EEEA)),
+        RecommendationPlaylist(103, "Dieter's Choice", "Structured, functional audio designs for focus", listOf(0xFFE8E5E1, 0xFFDDDAD6)),
+        RecommendationPlaylist(104, "Minimal Ambient", "Calm and intentional soundscapes", listOf(0xFFF6F4F1, 0xFFE8E5E1))
     )
 }

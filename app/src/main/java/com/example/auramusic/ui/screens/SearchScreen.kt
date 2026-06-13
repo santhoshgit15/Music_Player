@@ -4,372 +4,293 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import coil.compose.AsyncImage
-import com.example.auramusic.ui.components.DarkCard
 import com.example.auramusic.ui.viewmodel.MusicViewModel
 import com.example.auramusic.ui.viewmodel.SearchViewModel
 import com.example.auramusic.theme.*
 
+// ─────────────────────────────────────────────────────────────────
+// SEARCH SCREEN
+// Minimal search field, recent searches as list rows, results list.
+// No colored chips. No glowing containers.
+// ─────────────────────────────────────────────────────────────────
 @Composable
 fun SearchScreen(
     viewModel: SearchViewModel,
     musicViewModel: MusicViewModel,
     onNavigate: (NavKey) -> Unit
 ) {
-    val query by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val query   by viewModel.searchQuery.collectAsStateWithLifecycle()
     val history by viewModel.searchHistory.collectAsStateWithLifecycle()
     val results by viewModel.searchResults.collectAsStateWithLifecycle()
 
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(TatakaeBlack)
-            .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-        contentPadding = PaddingValues(top = 28.dp, bottom = 40.dp)
+            .background(WaveBackground)
     ) {
-        // 1. Title
-        item {
-            Text(
-                text = "Search",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextWhite,
-                letterSpacing = 0.5.sp
-            )
-        }
+        // ── Search field ──────────────────────────────────────────
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(WaveSurface)
+        ) {
+            Column {
+                Spacer(modifier = Modifier.height(44.dp))
 
-        // 2. Search Bar Input
-        item {
-            DarkCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                borderRadius = 16.dp,
-                glowColor = if (query.isNotEmpty()) CrimsonSecondary.copy(alpha = 0.15f) else null
-            ) {
                 Row(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 14.dp),
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = "Search",
-                        tint = CrimsonSecondary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    
-                    Box(modifier = Modifier.weight(1f)) {
-                        if (query.isEmpty()) {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { viewModel.onSearchQueryChanged(it) },
+                        modifier = Modifier.weight(1f),
+                        placeholder = {
                             Text(
-                                text = "Search tracks, artists, albums...",
-                                color = TextGray.copy(alpha = 0.6f),
-                                fontSize = 14.sp
+                                "Search songs, artists, albums",
+                                color = WaveTextDisabled,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium
                             )
-                        }
-                        
-                        TextField(
-                            value = query,
-                            onValueChange = { viewModel.onSearchQueryChanged(it) },
-                            colors = TextFieldDefaults.colors(
-                                focusedContainerColor = Color.Transparent,
-                                unfocusedContainerColor = Color.Transparent,
-                                disabledContainerColor = Color.Transparent,
-                                focusedTextColor = TextWhite,
-                                unfocusedTextColor = TextWhite,
-                                focusedIndicatorColor = Color.Transparent,
-                                unfocusedIndicatorColor = Color.Transparent
-                            ),
-                            singleLine = true,
-                            modifier = Modifier.fillMaxSize()
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.Search, contentDescription = null, tint = WaveTextSecondary, modifier = Modifier.size(18.dp))
+                        },
+                        trailingIcon = {
+                            if (query.isNotEmpty()) {
+                                IconButton(onClick = { viewModel.onSearchQueryChanged("") }, modifier = Modifier.size(32.dp)) {
+                                    Icon(Icons.Default.Clear, contentDescription = "Clear", tint = WaveTextSecondary, modifier = Modifier.size(16.dp))
+                                }
+                            }
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = WaveTextPrimary,
+                            unfocusedTextColor = WaveTextPrimary,
+                            focusedContainerColor = WaveSecondSurface,
+                            unfocusedContainerColor = WaveSecondSurface,
+                            focusedBorderColor = WaveTextPrimary,
+                            unfocusedBorderColor = WaveBorder,
+                            cursorColor = WaveAccent
                         )
-                    }
-
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = "Clear",
-                                tint = TextWhite.copy(alpha = 0.6f)
-                            )
-                        }
-                    }
+                    )
                 }
+
+                // Bottom divider
+                Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(WaveDivider))
             }
         }
 
-        // 3. Search History Chips (Visible when query is empty)
-        if (query.isEmpty()) {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // ── Content ────────────────────────────────────────────────
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 32.dp)
+        ) {
+            if (query.isEmpty()) {
+                // Recent searches
+                item {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp, vertical = 16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "Recent Searches",
-                            color = TextWhite,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        
+                        Text("Recent Searches", color = WaveTextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         if (history.isNotEmpty()) {
                             Text(
-                                text = "Clear All",
-                                color = CrimsonSecondary,
-                                fontSize = 11.sp,
+                                text = "Clear",
+                                color = WaveTextSecondary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
                                 modifier = Modifier
                                     .clickable { viewModel.clearSearchHistory() }
-                                    .padding(4.dp),
-                                fontWeight = FontWeight.Bold
+                                    .padding(4.dp)
                             )
                         }
                     }
+                }
 
-                    if (history.isEmpty()) {
-                        Text(
-                            text = "No recent searches.",
-                            color = TextGray,
-                            fontSize = 12.sp
-                        )
-                    } else {
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.fillMaxWidth()
+                if (history.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp, vertical = 12.dp)
                         ) {
-                            items(history) { tag ->
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(20.dp))
-                                        .background(TatakaeSurface)
-                                        .clickable {
-                                            viewModel.onSearchQueryChanged(tag)
-                                            viewModel.addSearchToHistory(tag)
-                                        }
-                                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                                ) {
-                                    Text(
-                                        text = tag,
-                                        color = CrimsonSecondary,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            }
+                            Text("No recent searches.", color = WaveTextDisabled, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                         }
                     }
-                }
-            }
-        }
-
-        // 4. Search Results Group (Visible when query is not empty)
-        if (query.isNotEmpty()) {
-            val songs = results.songs
-            val artists = results.artists
-            val albums = results.albums
-
-            if (songs.isEmpty() && artists.isEmpty() && albums.isEmpty()) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(180.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "No items matched your search.",
-                            color = TextGray,
-                            fontSize = 13.sp
-                        )
+                } else {
+                    items(history) { tag ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    viewModel.onSearchQueryChanged(tag)
+                                    viewModel.addSearchToHistory(tag)
+                                }
+                                .padding(horizontal = 24.dp, vertical = 13.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.History, contentDescription = null, tint = WaveTextDisabled, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Text(tag, color = WaveTextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                            IconButton(
+                                onClick = { /* remove single history item — no-op if not available in VM */ },
+                                modifier = Modifier.size(28.dp)
+                            ) {
+                                Icon(Icons.Default.Clear, contentDescription = "Remove", tint = WaveTextDisabled, modifier = Modifier.size(14.dp))
+                            }
+                        }
+                        Box(modifier = Modifier.fillMaxWidth().padding(start = 54.dp).height(1.dp).background(WaveDivider))
                     }
                 }
             } else {
-                // Section: Matching Songs
-                if (songs.isNotEmpty()) {
-                    item {
-                        Text(
-                            text = "Songs",
-                            color = TextWhite,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(bottom = 6.dp)
-                        )
-                    }
+                // Search results
+                val songs   = results.songs
+                val artists = results.artists
+                val albums  = results.albums
 
-                    items(songs) { song ->
-                        DarkCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(64.dp)
-                                .clickable {
+                if (songs.isEmpty() && artists.isEmpty() && albums.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("No results for \"$query\"", color = WaveTextDisabled, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        }
+                    }
+                } else {
+                    if (songs.isNotEmpty()) {
+                        item {
+                            SearchSectionHeader("Songs")
+                        }
+                        items(songs) { song ->
+                            SearchTrackRow(
+                                artworkUri = song.artworkUri,
+                                title = song.title,
+                                subtitle = song.artist,
+                                onClick = {
                                     viewModel.addSearchToHistory(query)
                                     musicViewModel.playSong(songs, songs.indexOf(song))
-                                },
-                            borderRadius = 14.dp
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(horizontal = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(42.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(TatakaeSurface)
-                                ) {
-                                    AsyncImage(
-                                        model = song.artworkUri,
-                                        contentDescription = "Cover",
-                                        modifier = Modifier.fillMaxSize()
-                                    )
                                 }
-                                
-                                Spacer(modifier = Modifier.width(12.dp))
-                                
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(song.title, color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                                    Text(song.artist, color = TextGray, fontSize = 10.sp, maxLines = 1)
-                                }
-                            }
+                            )
+                            Box(modifier = Modifier.fillMaxWidth().padding(start = 74.dp).height(1.dp).background(WaveDivider))
                         }
                     }
-                }
 
-                // Section: Matching Artists
-                if (artists.isNotEmpty()) {
-                    item {
-                        Text(
-                            text = "Artists",
-                            color = TextWhite,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-                    }
-
-                    items(artists) { artistName ->
-                        DarkCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(56.dp)
-                                .clickable {
+                    if (artists.isNotEmpty()) {
+                        item { SearchSectionHeader("Artists") }
+                        items(artists) { artistName ->
+                            SearchTextRow(
+                                text = artistName,
+                                onClick = {
                                     viewModel.addSearchToHistory(query)
-                                    // Simply trigger a quick search filter on artist
                                     viewModel.onSearchQueryChanged(artistName)
-                                },
-                            borderRadius = 12.dp
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(horizontal = 16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(34.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(CrimsonGlow),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Search,
-                                        contentDescription = "Artist",
-                                        tint = CrimsonSecondary,
-                                        modifier = Modifier.size(16.dp)
-                                    )
                                 }
-                                Spacer(modifier = Modifier.width(14.dp))
-                                Text(
-                                    text = artistName,
-                                    color = TextWhite,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
+                            )
+                            Box(modifier = Modifier.fillMaxWidth().padding(start = 24.dp).height(1.dp).background(WaveDivider))
                         }
                     }
-                }
 
-                // Section: Matching Albums
-                if (albums.isNotEmpty()) {
-                    item {
-                        Text(
-                            text = "Albums",
-                            color = TextWhite,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-                    }
-
-                    items(albums) { albumName ->
-                        DarkCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(56.dp)
-                                .clickable {
+                    if (albums.isNotEmpty()) {
+                        item { SearchSectionHeader("Albums") }
+                        items(albums) { albumName ->
+                            SearchTextRow(
+                                text = albumName,
+                                onClick = {
                                     viewModel.addSearchToHistory(query)
                                     viewModel.onSearchQueryChanged(albumName)
-                                },
-                            borderRadius = 12.dp
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(horizontal = 16.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(34.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(CrimsonGlow),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Search,
-                                        contentDescription = "Album",
-                                        tint = CrimsonSecondary,
-                                        modifier = Modifier.size(16.dp)
-                                    )
                                 }
-                                Spacer(modifier = Modifier.width(14.dp))
-                                Text(
-                                    text = albumName,
-                                    color = TextWhite,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
+                            )
+                            Box(modifier = Modifier.fillMaxWidth().padding(start = 24.dp).height(1.dp).background(WaveDivider))
                         }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun SearchSectionHeader(title: String) {
+    Text(
+        text = title,
+        color = WaveTextSecondary,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Medium,
+        letterSpacing = 1.sp,
+        modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp)
+    )
+}
+
+@Composable
+private fun SearchTrackRow(
+    artworkUri: String?,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(horizontal = 24.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(42.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(WaveSecondSurface)
+        ) {
+            AsyncImage(
+                model = artworkUri,
+                contentDescription = "Cover",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        Spacer(modifier = Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, color = WaveTextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(subtitle, color = WaveTextSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun SearchTextRow(text: String, onClick: () -> Unit) {
+    Text(
+        text = text,
+        color = WaveTextPrimary,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(horizontal = 24.dp, vertical = 14.dp)
+    )
 }

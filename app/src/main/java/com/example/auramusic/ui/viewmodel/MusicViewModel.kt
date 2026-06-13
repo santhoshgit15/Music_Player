@@ -153,8 +153,8 @@ class MusicViewModel(
     }
 
     private fun resetArtworkColors() {
-        // Default modern gradient (Tatakae premium gradient: Crimson Red to Deep Black)
-        _artworkColors.value = listOf(Color(0xFFD1112E), Color(0xFF050505))
+        // Default warm minimalist shades
+        _artworkColors.value = listOf(Color(0xFFF6F4F1), Color(0xFFE8E5E1))
     }
 
     // Generates a mock lyrics list for testing and synchronized scrolling.
@@ -162,21 +162,15 @@ class MusicViewModel(
         val song = currentSong.value ?: return emptyList()
         val durationMs = duration.value.coerceAtLeast(30000L)
         
-        // Let's create beautiful Attack on Titan / Mikasa themed synchronized scrolling lyrics!
         return listOf(
-            0L to "⚔️ ${song.title} - Playing on TATAKAE ⚔️",
-            (durationMs * 0.05).toLong() to "If we don't fight, we can't win...",
-            (durationMs * 0.12).toLong() to "The world is cruel, but also very beautiful.",
-            (durationMs * 0.20).toLong() to "No matter how scary the battlefield is,",
-            (durationMs * 0.28).toLong() to "Tatakae... keep moving forward.",
-            (durationMs * 0.38).toLong() to "🧣 Chorus: I will wrap this scarf around you...",
-            (durationMs * 0.46).toLong() to "As many times as it takes, forever and ever!",
-            (durationMs * 0.54).toLong() to "We are soldiers, sworn to give our hearts,",
-            (durationMs * 0.62).toLong() to "Standing tall when the storm of battle starts.",
-            (durationMs * 0.72).toLong() to "Drums of freedom echo through the night,",
-            (durationMs * 0.80).toLong() to "Bathing in the scarlet, bloody crimson light...",
-            (durationMs * 0.88).toLong() to "🧣 TATAKAE - Fight for what you love 🧣",
-            (durationMs * 0.95).toLong() to "Thank you for listening..."
+            0L to "${song.title} - Now playing on WAVE",
+            (durationMs * 0.05).toLong() to "Vessels and waves of analogue sounds...",
+            (durationMs * 0.15).toLong() to "Feel the physical dials rotating around,",
+            (durationMs * 0.30).toLong() to "Minimalist designs and intentional spaces,",
+            (durationMs * 0.45).toLong() to "Understated beauty in quiet places.",
+            (durationMs * 0.60).toLong() to "Warm crimson indicator shows the way,",
+            (durationMs * 0.75).toLong() to "Simple layout guides us through the day.",
+            (durationMs * 0.90).toLong() to "Thank you for listening..."
         )
     }
 }
